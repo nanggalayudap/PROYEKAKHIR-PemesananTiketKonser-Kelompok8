@@ -18,6 +18,10 @@ Route::get('/dashboard', function () {
         return redirect()->route('organizer.dashboard');
     }
 
+    if ($user->hasRole('scanner')) {
+        return redirect()->route('scanner.dashboard');
+    }
+
     return redirect()->route('customer.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -48,3 +52,4 @@ Route::middleware('auth')->group(function () {
 require __DIR__.'/customer.php';
 require __DIR__.'/auth.php';
 require __DIR__.'/organizer.php';
+require __DIR__.'/scanner.php';

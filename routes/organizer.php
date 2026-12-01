@@ -4,6 +4,7 @@ use App\Http\Controllers\Organizer\CheckInController as OrganizerCheckInControll
 use App\Http\Controllers\Organizer\ConcertController as OrganizerConcertController;
 use App\Http\Controllers\Organizer\DashboardController as OrganizerDashboardController;
 use App\Http\Controllers\Organizer\OrderVerificationController as OrganizerOrderVerificationController;
+use App\Http\Controllers\Organizer\ScannerController as OrganizerScannerController;
 use App\Http\Controllers\Organizer\TicketTypeController as OrganizerTicketTypeController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,4 +31,15 @@ Route::middleware(['auth', 'role:organizer'])
         // Validasi Check-In Gate
         Route::get('/check-in', [OrganizerCheckInController::class, 'index'])->name('checkin.index');
         Route::post('/check-in', [OrganizerCheckInController::class, 'store'])->name('checkin.store');
+
+        // Manajemen Scanner & Kode Akses
+        Route::get('/scanners', [OrganizerScannerController::class, 'index'])->name('scanners.index');
+        Route::post('/scanners', [OrganizerScannerController::class, 'store'])->name('scanners.store');
+        Route::put('/scanners/{scanner}', [OrganizerScannerController::class, 'update'])->name('scanners.update');
+        Route::patch('/scanners/{scanner}/toggle-status', [OrganizerScannerController::class, 'toggleStatus'])->name('scanners.toggle-status');
+        Route::delete('/scanners/{scanner}', [OrganizerScannerController::class, 'destroy'])->name('scanners.destroy');
+
+        Route::post('/scanner-codes', [OrganizerScannerController::class, 'storeCode'])->name('scanner-codes.store');
+        Route::patch('/scanner-codes/{accessCode}/toggle', [OrganizerScannerController::class, 'toggleCode'])->name('scanner-codes.toggle');
+        Route::delete('/scanner-codes/{accessCode}', [OrganizerScannerController::class, 'destroyCode'])->name('scanner-codes.destroy');
     });
