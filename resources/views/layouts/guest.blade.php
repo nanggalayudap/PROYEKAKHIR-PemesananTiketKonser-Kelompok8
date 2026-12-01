@@ -40,7 +40,7 @@
                     <x-application-logo class="h-24 w-auto" />
                 </a>
 
-                <div class="w-full bg-white rounded-3xl border-2 border-[#23238E] shadow-[6px_6px_0px_#23238E] px-6 py-7 sm:px-8 sm:py-8">
+                <div class="w-full rounded-2xl border border-[#E2E7F5] bg-white px-6 py-7 shadow-lg shadow-[#23238E]/5 sm:px-8 sm:py-8">
                     {{ $slot }}
                 </div>
 

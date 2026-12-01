@@ -1,11 +1,11 @@
 @php
     $map = [
-        'pending'              => ['Menunggu pembayaran', 'bg-amber-100 text-amber-800'],
-        'waiting_verification' => ['Menunggu verifikasi', 'bg-blue-100 text-blue-800'],
-        'paid'                 => ['Lunas', 'bg-green-100 text-green-800'],
-        'rejected'             => ['Ditolak', 'bg-red-100 text-red-800'],
-        'expired'              => ['Kedaluwarsa', 'bg-stone-200 text-stone-700'],
+        'pending'              => ['Menunggu pembayaran', 'bg-[#FCE2C1] text-[#9A4D00]'],
+        'waiting_verification' => ['Menunggu verifikasi', 'bg-[#E0EEFF] text-[#23238E]'],
+        'paid'                 => ['Lunas', 'bg-[#DCFCE7] text-[#15803D]'],
+        'rejected'             => ['Ditolak', 'bg-[#FFE4E6] text-[#BE123C]'],
+        'expired'              => ['Kedaluwarsa', 'bg-[#FFE4E6] text-[#BE123C]'],
     ];
-    [$label, $class] = $map[$status] ?? [$status, 'bg-stone-200 text-stone-700'];
+    [$label, $class] = $map[$status] ?? [$status, 'bg-[#F6F8FC] text-[#646B8A]'];
 @endphp
-<span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-medium {{ $class }}">{{ $label }}</span>
+<span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $class }}">{{ $label }}</span>

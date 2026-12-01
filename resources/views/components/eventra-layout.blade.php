@@ -9,57 +9,136 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>[x-cloak]{display:none !important}</style>
 </head>
-<body class="min-h-screen bg-[#F6F8FC] text-[#18184A] antialiased overflow-x-hidden">
-    <div id="eventra-progress" class="fixed top-0 left-0 z-50 h-0.5 w-0 bg-[#3C84D8] opacity-0 transition-all duration-200 pointer-events-none print:hidden"></div>
-
-    <header class="sticky top-0 z-40 border-b border-[#E2E7F5] bg-white/95 backdrop-blur-sm print:hidden">
-        <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-            <a href="{{ route('home') }}" data-pjax data-pjax-brand class="inline-flex items-center">
+<body class="min-h-screen bg-[#F6F8FC] text-[#18184A] antialiased selection:bg-[#23238E] selection:text-white">
+    <header x-data="{ mobileOpen: false }" class="sticky top-0 z-30 border-b border-[#E2E7F5] bg-white/95 backdrop-blur print:hidden">
+        <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+            {{-- Brand Logo --}}
+            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2 transition-transform hover:scale-[1.02]">
                 <x-application-logo class="h-10 w-auto" />
             </a>
-            <div class="flex items-center gap-5 text-sm">
-                <a href="{{ route('home') }}" data-pjax class="{{ request()->routeIs('home') ? 'font-semibold text-[#23238E]' : 'text-[#646B8A]' }} transition-colors hover:text-[#3C84D8]">Beranda</a>
-                <a href="{{ route('concerts.index') }}" data-pjax class="{{ request()->routeIs('concerts.*') ? 'font-semibold text-[#23238E]' : 'text-[#646B8A]' }} transition-colors hover:text-[#3C84D8]">Daftar Konser</a>
-                <a href="{{ route('about') }}" data-pjax class="{{ request()->routeIs('about') ? 'font-semibold text-[#23238E]' : 'text-[#646B8A]' }} transition-colors hover:text-[#3C84D8]">Tentang Kami</a>
-                <span class="hidden h-5 w-px bg-[#E2E7F5] sm:block"></span>
+
+            {{-- Center Navigation (Desktop) --}}
+            <div class="hidden items-center gap-1 md:flex">
+                <a href="{{ route('home') }}"
+                   class="rounded-xl px-3.5 py-2 text-sm font-semibold transition {{ request()->routeIs('home') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">
+                    Beranda
+                </a>
+                <a href="{{ route('concerts.index') }}"
+                   class="rounded-xl px-3.5 py-2 text-sm font-semibold transition {{ request()->routeIs('concerts.*') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">
+                    Daftar Konser
+                </a>
+                <a href="{{ route('about') }}"
+                   class="rounded-xl px-3.5 py-2 text-sm font-semibold transition {{ request()->routeIs('about') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">
+                    Tentang Kami
+                </a>
                 @auth
                     @role('customer')
-                        <a href="{{ route('tickets.index') }}" data-pjax class="{{ request()->routeIs('tickets.*') ? 'font-semibold text-[#23238E]' : 'text-[#646B8A]' }} transition-colors hover:text-[#3C84D8]">Tiket Saya</a>
-                        <a href="{{ route('orders.index') }}" data-pjax class="{{ request()->routeIs('orders.*') ? 'font-semibold text-[#23238E]' : 'text-[#646B8A]' }} transition-colors hover:text-[#3C84D8]">Riwayat</a>
+                        <span class="mx-1.5 h-5 w-px bg-[#E2E7F5]"></span>
+                        <a href="{{ route('tickets.index') }}"
+                           class="rounded-xl px-3.5 py-2 text-sm font-semibold transition {{ request()->routeIs('tickets.*') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">
+                            Tiket Saya
+                        </a>
+                        <a href="{{ route('orders.index') }}"
+                           class="rounded-xl px-3.5 py-2 text-sm font-semibold transition {{ request()->routeIs('orders.*') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">
+                            Riwayat
+                        </a>
                     @endrole
-                    <a href="{{ route('dashboard') }}" class="text-[#646B8A] transition-colors hover:text-[#3C84D8]">Dashboard</a>
+                @endauth
+            </div>
 
-                    {{-- Dropdown nama pengguna --}}
+            {{-- Right Actions (Desktop) --}}
+            <div class="hidden items-center gap-3 md:flex">
+                @auth
+                    <a href="{{ route('dashboard') }}"
+                       class="rounded-xl border border-[#E2E7F5] bg-[#F6F8FC] px-3.5 py-1.5 text-sm font-semibold text-[#23238E] transition hover:border-[#3C84D8] hover:bg-[#E0EEFF]">
+                        @role('admin')
+                            Panel Admin
+                        @else
+                            @role('organizer')
+                                Panel EO
+                            @else
+                                Dashboard
+                            @endrole
+                        @endrole
+                    </a>
+
+                    {{-- User Dropdown --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                        <button type="button" @click="open = ! open" class="flex items-center gap-1 font-medium text-[#18184A] hover:text-[#3C84D8]">
-                            {{ auth()->user()->name }}
-                            <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+                        <button type="button" @click="open = ! open"
+                                class="flex items-center gap-2 rounded-xl border border-[#E2E7F5] bg-white py-1.5 pl-2 pr-3 text-sm font-semibold text-[#18184A] transition hover:border-[#3C84D8]">
+                            <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-[#23238E] text-xs font-bold text-white">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </span>
+                            <span class="max-w-[120px] truncate">{{ auth()->user()->name }}</span>
+                            <svg class="h-4 w-4 text-[#646B8A]" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
                         </button>
-                        <div x-show="open" x-cloak x-transition class="absolute right-0 z-10 mt-2 w-44 rounded-xl border border-[#E2E7F5] bg-white py-1 shadow-lg">
-                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm text-[#18184A] hover:bg-[#F6F8FC]">Profil</a>
+                        <div x-show="open" x-cloak x-transition
+                             class="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-2xl border border-[#E2E7F5] bg-white py-1.5 shadow-lg">
+                            <div class="border-b border-[#E2E7F5] px-4 py-2">
+                                <p class="truncate text-xs font-bold text-[#18184A]">{{ auth()->user()->name }}</p>
+                                <p class="truncate text-xs text-[#646B8A]">{{ auth()->user()->email }}</p>
+                            </div>
+                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm font-medium text-[#18184A] hover:bg-[#F6F8FC] hover:text-[#23238E]">Profil Saya</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="block w-full px-4 py-2 text-left text-sm text-[#18184A] hover:bg-[#F6F8FC]">Keluar</button>
+                                <button type="submit" class="block w-full px-4 py-2 text-left text-sm font-medium text-[#BE123C] hover:bg-[#FFE4E6]">Keluar</button>
                             </form>
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="font-semibold text-[#3C84D8] transition-colors hover:text-[#23238E]">Login</a>
-                    <a href="{{ route('register') }}" class="rounded-xl bg-[#23238E] px-3.5 py-1.5 font-semibold text-white transition-colors hover:bg-[#3C84D8]">Register</a>
+                    <a href="{{ route('login') }}" class="rounded-xl px-4 py-2 text-sm font-semibold text-[#23238E] transition hover:bg-[#F6F8FC]">Masuk</a>
+                    <a href="{{ route('register') }}" class="rounded-xl bg-[#23238E] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3C84D8]">Daftar</a>
                 @endauth
             </div>
+
+            {{-- Mobile Hamburger --}}
+            <button type="button" @click="mobileOpen = !mobileOpen" aria-label="Buka menu"
+                    class="inline-flex items-center justify-center rounded-xl border border-[#E2E7F5] p-2 text-[#18184A] hover:bg-[#F6F8FC] md:hidden">
+                <svg x-show="!mobileOpen" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg x-show="mobileOpen" x-cloak class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </nav>
+
+        {{-- Mobile Menu Drawer --}}
+        <div x-show="mobileOpen" x-cloak x-transition class="border-t border-[#E2E7F5] bg-white px-4 py-3 md:hidden">
+            <div class="space-y-1">
+                <a href="{{ route('home') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('home') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A]' }}">Beranda</a>
+                <a href="{{ route('concerts.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('concerts.*') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A]' }}">Daftar Konser</a>
+                <a href="{{ route('about') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('about') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A]' }}">Tentang Kami</a>
+                @auth
+                    @role('customer')
+                        <a href="{{ route('tickets.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('tickets.*') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A]' }}">Tiket Saya</a>
+                        <a href="{{ route('orders.index') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold {{ request()->routeIs('orders.*') ? 'bg-[#E0EEFF] text-[#23238E]' : 'text-[#646B8A]' }}">Riwayat</a>
+                    @endrole
+                    <a href="{{ route('dashboard') }}" class="block rounded-xl px-3 py-2 text-sm font-semibold text-[#23238E]">Dashboard</a>
+                    <div class="my-2 border-t border-[#E2E7F5] pt-2">
+                        <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-[#18184A]">Profil Saya</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-[#BE123C]">Keluar</button>
+                        </form>
+                    </div>
+                @else
+                    <div class="mt-3 flex gap-2 border-t border-[#E2E7F5] pt-3">
+                        <a href="{{ route('login') }}" class="flex-1 rounded-xl border border-[#E2E7F5] py-2 text-center text-sm font-semibold text-[#23238E]">Masuk</a>
+                        <a href="{{ route('register') }}" class="flex-1 rounded-xl bg-[#23238E] py-2 text-center text-sm font-semibold text-white">Daftar</a>
+                    </div>
+                @endauth
+            </div>
+        </div>
     </header>
 
-    <main id="eventra-main" class="page-stage mx-auto max-w-6xl px-4 py-8">
+    <main class="mx-auto max-w-6xl px-4 py-8">
         @if (session('success'))
-            <div class="mb-6 rounded-xl border border-[#DCFCE7] bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#15803D] print:hidden">{{ session('success') }}</div>
+            <div class="mb-6 rounded-xl border border-[#15803D]/20 bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#15803D] print:hidden">{{ session('success') }}</div>
         @endif
         @if (session('error'))
-            <div class="mb-6 rounded-xl border border-[#FFE4E6] bg-[#FFE4E6] px-4 py-3 text-sm font-medium text-[#BE123C] print:hidden">{{ session('error') }}</div>
+            <div class="mb-6 rounded-xl border border-[#BE123C]/20 bg-[#FFE4E6] px-4 py-3 text-sm font-medium text-[#BE123C] print:hidden">{{ session('error') }}</div>
         @endif
 
         {{ $slot }}
     </main>
+
+    <x-footer />
 </body>
 </html>

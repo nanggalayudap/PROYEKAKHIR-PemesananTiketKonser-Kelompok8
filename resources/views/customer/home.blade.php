@@ -1,47 +1,55 @@
 <x-eventra-layout title="Beranda">
     @if ($featured)
-        <section class="overflow-hidden rounded-xl bg-teal-900 text-teal-50">
+        <section class="overflow-hidden rounded-2xl bg-[#23238E] text-white shadow-sm">
             <div class="grid md:grid-cols-2">
-                <div class="p-8 md:p-12">
-                    <p class="text-sm text-teal-200">Konser unggulan</p>
-                    <h1 class="mt-2 text-4xl font-bold tracking-tight">{{ $featured->title }}</h1>
-                    <p class="mt-3 text-teal-100">{{ $featured->lineup }}</p>
-                    <p class="mt-4 text-sm">{{ $featured->event_date->format('d M Y, H:i') }} WIB &middot; {{ $featured->venue }}, {{ $featured->city }}</p>
-                    <a href="{{ route('concerts.show', $featured) }}" class="mt-6 inline-block rounded bg-white px-5 py-2.5 text-sm font-medium text-teal-900 hover:bg-teal-50">Lihat Detail</a>
+                <div class="flex flex-col justify-center p-8 md:p-12">
+                    <span class="inline-block w-fit rounded-full bg-[#FCE2C1] px-3 py-1 text-xs font-bold text-[#23238E]">Konser Unggulan</span>
+                    <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{{ $featured->title }}</h1>
+                    <p class="mt-3 text-[#E0EEFF]">{{ $featured->lineup }}</p>
+                    <p class="mt-4 text-sm text-[#E0EEFF]/90">{{ $featured->event_date->format('d M Y, H:i') }} WIB &middot; {{ $featured->venue }}, {{ $featured->city }}</p>
+                    <div>
+                        <a href="{{ route('concerts.show', $featured) }}"
+                           class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#23238E] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FCE2C1] hover:shadow-md">
+                            Lihat Detail
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </div>
                 </div>
                 @if ($featured->banner)
-                    <img src="{{ asset('storage/' . $featured->banner) }}" alt="{{ $featured->title }}" class="h-full min-h-56 w-full object-cover">
+                    <div class="overflow-hidden">
+                        <img src="{{ asset('storage/' . $featured->banner) }}" alt="{{ $featured->title }}" class="h-full min-h-60 w-full object-cover transition-transform duration-500 hover:scale-105">
+                    </div>
                 @endif
             </div>
         </section>
     @else
-        <section class="rounded-xl bg-teal-900 p-12 text-teal-50">
+        <section class="rounded-2xl bg-[#23238E] p-12 text-white shadow-sm">
             <h1 class="text-3xl font-bold">Selamat datang di Eventra</h1>
-            <p class="mt-2">Belum ada konser yang tayang. Pantau terus ya.</p>
+            <p class="mt-2 text-[#E0EEFF]">Belum ada konser yang tayang. Pantau terus ya.</p>
         </section>
     @endif
 
     <section class="mt-12">
         <div class="flex items-end justify-between">
-            <h2 class="text-2xl font-bold tracking-tight">Rekomendasi konser</h2>
-            <a href="{{ route('concerts.index') }}" class="text-sm text-teal-700 hover:underline">Lihat semua</a>
+            <h2 class="text-2xl font-bold tracking-tight text-[#23238E]">Rekomendasi konser</h2>
+            <a href="{{ route('concerts.index') }}" class="text-sm font-semibold text-[#3C84D8] transition-colors hover:text-[#23238E] hover:underline">Lihat semua &rarr;</a>
         </div>
         <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             @forelse ($recommended as $concert)
                 @include('customer.partials.concert-card', ['concert' => $concert])
             @empty
-                <p class="col-span-full text-stone-600">Belum ada rekomendasi.</p>
+                <p class="col-span-full text-[#646B8A]">Belum ada rekomendasi.</p>
             @endforelse
         </div>
     </section>
 
     <section class="mt-12">
-        <h2 class="text-2xl font-bold tracking-tight">Konser yang akan datang</h2>
+        <h2 class="text-2xl font-bold tracking-tight text-[#23238E]">Konser yang akan datang</h2>
         <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($upcomingList as $concert)
                 @include('customer.partials.concert-card', ['concert' => $concert])
             @empty
-                <p class="col-span-full text-stone-600">Belum ada konser lain yang dijadwalkan.</p>
+                <p class="col-span-full text-[#646B8A]">Belum ada konser lain yang dijadwalkan.</p>
             @endforelse
         </div>
     </section>

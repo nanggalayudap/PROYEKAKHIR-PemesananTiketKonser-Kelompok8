@@ -1,5 +1,6 @@
 <x-guest-layout>
     <div
+        @pageshow.window="submitting = false"
         x-data="{
             email: @js(old('email', '')),
             password: '',

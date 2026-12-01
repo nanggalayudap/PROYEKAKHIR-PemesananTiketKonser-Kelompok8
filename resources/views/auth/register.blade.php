@@ -165,7 +165,7 @@
 
             <!-- Email -->
             <div class="sm:col-span-2">
-                <label for="email" class="block text-sm font-semibold text-[#18184A]" x-text="accountType === 'eo' ? 'Email Resmi' : 'Email'">
+                <label for="email" class="block text-sm font-semibold text-[#18184A]">
                     Email
                 </label>
                 <input
@@ -175,7 +175,7 @@
                     value="{{ old('email') }}"
                     required
                     autocomplete="email"
-                    :placeholder="accountType === 'eo' ? 'official@perusahaan-eo.com' : 'nama@email.com'"
+                    placeholder="nama@email.com"
                     class="mt-1.5 block w-full rounded-xl border-[#E2E7F5] bg-[#F6F8FC]/60 px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:border-[#3C84D8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F5A4E3]"
                 />
                 <x-input-error :messages="$errors->get('email')" class="mt-1.5" />

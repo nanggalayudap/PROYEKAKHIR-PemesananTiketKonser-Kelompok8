@@ -1,9 +1,9 @@
 <x-eventra-layout title="Riwayat Transaksi">
-    <h1 class="text-2xl font-bold tracking-tight">Riwayat Transaksi</h1>
+    <h1 class="text-2xl font-bold tracking-tight text-[#23238E]">Riwayat Transaksi</h1>
 
-    <div class="mt-6 overflow-x-auto rounded-lg border border-stone-200 bg-white">
+    <div class="mt-6 overflow-x-auto rounded-2xl border border-[#E2E7F5] bg-white shadow-sm">
         <table class="min-w-full text-sm">
-            <thead class="bg-stone-100 text-left text-stone-600">
+            <thead class="bg-[#F6F8FC] text-left text-xs uppercase tracking-wider text-[#646B8A]">
                 <tr>
                     <th class="px-4 py-3">Kode</th>
                     <th class="px-4 py-3">Konser</th>
@@ -14,7 +14,7 @@
                     <th class="px-4 py-3"></th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-stone-100">
+            <tbody class="divide-y divide-[#E2E7F5]">
                 @forelse ($orders as $order)
                     @php $status = $order->effectiveStatus(); @endphp
                     <tr>
@@ -26,16 +26,16 @@
                         <td class="px-4 py-3">@include('customer.partials.status-badge', ['status' => $status])</td>
                         <td class="space-x-3 px-4 py-3 text-right">
                             @if ($status === 'pending')
-                                <a href="{{ route('orders.payment', $order) }}" class="font-medium text-teal-700 hover:underline">Bayar</a>
+                                <a href="{{ route('orders.payment', $order) }}" class="font-medium text-[#3C84D8] hover:underline">Bayar</a>
                             @endif
                             @if ($status === 'paid')
-                                <a href="{{ route('orders.eticket', $order) }}" class="font-medium text-teal-700 hover:underline">E-Ticket</a>
+                                <a href="{{ route('orders.eticket', $order) }}" class="font-medium text-[#3C84D8] hover:underline">E-Ticket</a>
                             @endif
-                            <a href="{{ route('orders.show', $order) }}" class="text-stone-600 hover:underline">Detail</a>
+                            <a href="{{ route('orders.show', $order) }}" class="text-[#646B8A] hover:underline">Detail</a>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-4 py-10 text-center text-stone-600">Kamu belum punya pesanan. <a href="{{ route('home') }}" class="text-teal-700 underline">Cari konser</a></td></tr>
+                    <tr><td colspan="7" class="px-4 py-10 text-center text-[#646B8A]">Kamu belum punya pesanan. <a href="{{ route('home') }}" class="text-[#3C84D8] underline">Cari konser</a></td></tr>
                 @endforelse
             </tbody>
         </table>
