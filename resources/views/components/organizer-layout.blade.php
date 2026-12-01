@@ -39,6 +39,7 @@
                         ['label' => 'Konser Saya',             'route' => 'organizer.concerts.index','match' => 'organizer.concerts.*'],
                         ['label' => 'Verifikasi Pembayaran',   'route' => 'organizer.orders.index',  'match' => 'organizer.orders.*'],
                         ['label' => 'Check-In Gate',           'route' => 'organizer.checkin.index', 'match' => 'organizer.checkin.*'],
+                        ['label' => 'Manajemen Scanner',       'route' => 'organizer.scanners.index','match' => 'organizer.scanners.*'],
                     ];
                 @endphp
                 @foreach ($navItems as $item)

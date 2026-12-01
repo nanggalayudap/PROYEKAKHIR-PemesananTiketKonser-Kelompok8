@@ -164,6 +164,15 @@
                     </a>
                 </div>
             @endif
+
+            @if (Route::has('scanner.login'))
+                <div class="text-center text-xs text-[#646B8A]">
+                    Petugas Gate?
+                    <a href="{{ route('scanner.login') }}" class="font-semibold text-[#23238E] hover:text-[#3C84D8] hover:underline">
+                        Login sebagai Scanner
+                    </a>
+                </div>
+            @endif
         </form>
     </div>
 </x-guest-layout>

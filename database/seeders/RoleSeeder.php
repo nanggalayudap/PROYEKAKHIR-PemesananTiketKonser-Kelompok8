@@ -14,6 +14,7 @@ class RoleSeeder extends Seeder
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
         $organizerRole = Role::firstOrCreate(['name' => 'organizer']);
         $customerRole = Role::firstOrCreate(['name' => 'customer']);
+        Role::firstOrCreate(['name' => 'scanner']);
 
         $admin = User::firstOrCreate(
             ['email' => 'admin@eventra.com'],
