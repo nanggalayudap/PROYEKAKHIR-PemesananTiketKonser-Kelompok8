@@ -11,6 +11,7 @@
             <option value="">Semua Status</option>
             <option value="draft"     {{ request('status') === 'draft'     ? 'selected' : '' }}>Draft</option>
             <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Published</option>
+            <option value="rejected"  {{ request('status') === 'rejected'  ? 'selected' : '' }}>Rejected</option>
             <option value="closed"    {{ request('status') === 'closed'    ? 'selected' : '' }}>Closed</option>
         </select>
         <button type="submit" class="rounded-lg bg-[#23238E] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] hover:shadow">Filter</button>
@@ -34,6 +35,7 @@
                     @php
                         $statusClass = match ($concert->status) {
                             'published' => 'bg-[#DCFCE7] text-[#15803D]',
+                            'rejected'  => 'bg-[#FFE4E6] text-[#BE123C]',
                             'closed'    => 'bg-[#E2E7F5] text-[#18184A]',
                             default     => 'bg-[#FCE2C1] text-[#9A4D00]',
                         };

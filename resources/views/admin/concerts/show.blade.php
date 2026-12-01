@@ -57,24 +57,82 @@
         </div>
 
         {{-- Panel moderasi --}}
-        <aside class="h-fit rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
-            <h2 class="font-semibold">Ubah Status Moderasi</h2>
-            <p class="mt-1 text-xs text-[#646B8A]">Status saat ini:
-                <span class="font-medium text-[#18184A]">{{ $concert->status }}</span>
-            </p>
+        <aside class="h-fit space-y-5 rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm" x-data="{ showReject: false }">
+            <div>
+                <h2 class="font-semibold text-[#23238E]">Moderasi Konser</h2>
+                <p class="mt-1 text-xs text-[#646B8A]">
+                    Status saat ini:
+                    @php
+                        $statusBadge = match ($concert->status) {
+                            'published' => 'bg-[#DCFCE7] text-[#15803D]',
+                            'rejected'  => 'bg-[#FFE4E6] text-[#BE123C]',
+                            'closed'    => 'bg-[#E2E7F5] text-[#18184A]',
+                            default     => 'bg-[#FCE2C1] text-[#9A4D00]',
+                        };
+                    @endphp
+                    <span class="ml-1 inline-block rounded-full px-2.5 py-0.5 font-semibold {{ $statusBadge }}">{{ $concert->status }}</span>
+                </p>
+                @if ($concert->status === 'rejected' && $concert->rejection_reason)
+                    <div class="mt-3 rounded-xl border border-[#BE123C]/20 bg-[#FFE4E6] p-3 text-xs text-[#BE123C]">
+                        <p class="font-bold">Alasan Penolakan:</p>
+                        <p class="mt-1">{{ $concert->rejection_reason }}</p>
+                    </div>
+                @endif
+            </div>
 
-            <form method="POST" action="{{ route('admin.concerts.update-status', $concert) }}" class="mt-4 space-y-3">
+            @if ($errors->any())
+                <div class="rounded-xl border border-[#BE123C]/20 bg-[#FFE4E6] p-3 text-xs text-[#BE123C]">
+                    @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+                </div>
+            @endif
+
+            {{-- Quick Approve --}}
+            <form method="POST" action="{{ route('admin.concerts.update-status', $concert) }}">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="published">
+                <button type="submit"
+                        class="w-full rounded-xl bg-[#23238E] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] hover:shadow">
+                    ✓ Setujui &amp; Tayangkan (Approve)
+                </button>
+            </form>
+
+            {{-- Toggle Reject Form --}}
+            <div>
+                <button type="button" @click="showReject = !showReject"
+                        class="w-full rounded-xl bg-[#FFE4E6] px-4 py-2 text-sm font-bold text-[#BE123C] transition hover:bg-[#BE123C] hover:text-white">
+                    ✗ Tolak Konser (Reject)
+                </button>
+
+                <form x-show="showReject" x-cloak method="POST" action="{{ route('admin.concerts.update-status', $concert) }}" class="mt-3 space-y-3 border-t border-[#E2E7F5] pt-3">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="status" value="rejected">
+                    <div>
+                        <label for="rejection_reason" class="block text-xs font-semibold text-[#18184A] mb-1">Catatan Alasan Penolakan</label>
+                        <textarea id="rejection_reason" name="rejection_reason" rows="3" required
+                                  placeholder="Jelaskan alasan penolakan agar EO dapat memperbaikinya..."
+                                  class="w-full rounded-xl border border-[#E2E7F5] px-3 py-2 text-sm focus:border-[#3C84D8] focus:outline-none focus:ring-1 focus:ring-[#F5A4E3]">{{ old('rejection_reason', $concert->rejection_reason) }}</textarea>
+                    </div>
+                    <button type="submit" class="w-full rounded-xl bg-[#BE123C] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#9F1239]">
+                        Kirim Penolakan
+                    </button>
+                </form>
+            </div>
+
+            {{-- Manual Status Change --}}
+            <form method="POST" action="{{ route('admin.concerts.update-status', $concert) }}" class="border-t border-[#E2E7F5] pt-4 space-y-3">
                 @csrf
                 @method('PATCH')
                 <div>
-                    <label class="block text-sm font-medium text-[#18184A] mb-1">Status baru</label>
-                    <select name="status" required class="w-full rounded-lg border border-[#E2E7F5] px-3 py-2 text-sm focus:border-[#3C84D8] focus:outline-none focus:ring-1 focus:ring-[#F5A4E3]">
-                        <option value="draft"     {{ $concert->status === 'draft'     ? 'selected' : '' }}>draft — Simpan sebagai draft</option>
-                        <option value="published" {{ $concert->status === 'published' ? 'selected' : '' }}>published — Setujui & tayangkan</option>
+                    <label class="block text-xs font-medium text-[#646B8A] mb-1">Atau ubah status manual</label>
+                    <select name="status" required class="w-full rounded-xl border border-[#E2E7F5] px-3 py-2 text-sm focus:border-[#3C84D8] focus:outline-none focus:ring-1 focus:ring-[#F5A4E3]">
+                        <option value="draft"     {{ $concert->status === 'draft'     ? 'selected' : '' }}>draft — Kembalikan ke draft</option>
+                        <option value="published" {{ $concert->status === 'published' ? 'selected' : '' }}>published — Tayangkan</option>
                         <option value="closed"    {{ $concert->status === 'closed'    ? 'selected' : '' }}>closed — Tutup event</option>
                     </select>
                 </div>
-                <button type="submit" class="w-full rounded-lg bg-[#23238E] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] hover:shadow">Simpan Status</button>
+                <button type="submit" class="w-full rounded-xl border border-[#E2E7F5] bg-[#F6F8FC] px-4 py-2 text-xs font-semibold text-[#18184A] hover:border-[#3C84D8]">Simpan Status</button>
             </form>
         </aside>
     </div>

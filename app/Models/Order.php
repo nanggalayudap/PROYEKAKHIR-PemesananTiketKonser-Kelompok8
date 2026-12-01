@@ -14,6 +14,7 @@ class Order extends Model
         'order_code',
         'total_price',
         'payment_proof',
+        'identity_card',
         'status',
         'expires_at',
     ];

@@ -20,6 +20,7 @@ class Concert extends Model
         'city',
         'event_date',
         'status',
+        'rejection_reason',
     ];
 
     protected function casts(): array

@@ -64,14 +64,9 @@ class CheckoutController extends Controller
             ]);
 
             foreach ($names as $name) {
-                do {
-                    $code = 'TIX-' . now()->year . '-' . strtoupper(Str::random(8));
-                } while (Ticket::where('ticket_code', $code)->exists());
-
                 Ticket::create([
                     'order_id'       => $order->id,
                     'ticket_type_id' => $type->id,
-                    'ticket_code'    => $code,
                     'attendee_name'  => $name,
                 ]);
             }

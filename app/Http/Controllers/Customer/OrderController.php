@@ -49,17 +49,25 @@ class OrderController extends Controller
         }
 
         $request->validate([
-            'payment_proof' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'payment_proof'  => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'identity_card'  => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'privacy_policy' => ['accepted'],
         ], [
-            'payment_proof.required' => 'Pilih foto bukti pembayaran terlebih dahulu.',
-            'payment_proof.image'    => 'Bukti pembayaran harus berupa gambar.',
-            'payment_proof.max'      => 'Ukuran gambar maksimal 2 MB.',
+            'payment_proof.required'  => 'Pilih foto bukti pembayaran terlebih dahulu.',
+            'payment_proof.image'     => 'Bukti pembayaran harus berupa gambar.',
+            'payment_proof.max'       => 'Ukuran gambar bukti pembayaran maksimal 2 MB.',
+            'identity_card.required'  => 'Foto kartu identitas diri (KTP/SIM/Kartu Pelajar) wajib diunggah.',
+            'identity_card.image'     => 'Kartu identitas harus berupa gambar.',
+            'identity_card.max'       => 'Ukuran gambar identitas maksimal 2 MB.',
+            'privacy_policy.accepted' => 'Anda wajib menyetujui kebenaran data dan Kebijakan Privasi EVENTRA.',
         ]);
 
-        $path = $request->file('payment_proof')->store('payment-proofs', 'public');
+        $proofPath = $request->file('payment_proof')->store('payment-proofs', 'public');
+        $identityPath = $request->file('identity_card')->store('identities', 'public');
 
         $order->update([
-            'payment_proof' => $path,
+            'payment_proof' => $proofPath,
+            'identity_card' => $identityPath,
             'status'        => 'waiting_verification',
         ]);
 

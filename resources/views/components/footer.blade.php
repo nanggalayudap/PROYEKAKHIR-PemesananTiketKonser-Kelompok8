@@ -1,4 +1,5 @@
 <footer class="mt-16 border-t border-[#E2E7F5] bg-white print:hidden">
+    <div class="h-1.5 w-full bg-gradient-to-r from-[#FCE2C1] via-[#F5A4E3] to-[#3C84D8]"></div>
     <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div class="grid gap-8 md:grid-cols-3">
             <div>

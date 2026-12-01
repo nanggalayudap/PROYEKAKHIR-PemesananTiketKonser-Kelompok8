@@ -7,17 +7,28 @@
         <div class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
             <p class="text-sm text-[#646B8A]">Total Pengguna</p>
             <p class="mt-1 text-3xl font-bold text-[#23238E]">{{ $totalPengguna }}</p>
+            <p class="mt-2 text-xs text-[#646B8A]">
+                Admin {{ $penggunaPerRole['admin'] }} &middot;
+                EO {{ $penggunaPerRole['organizer'] }} &middot;
+                Customer {{ $penggunaPerRole['customer'] }} &middot;
+                Scanner {{ $penggunaPerRole['scanner'] }}
+            </p>
         </div>
         <div class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
-            <p class="text-sm text-[#646B8A]">Konser Aktif (Published)</p>
+            <p class="text-sm text-[#646B8A]">Konser Tayang (Published)</p>
             <p class="mt-1 text-3xl font-bold text-[#23238E]">{{ $konserAktif }}</p>
+            <p class="mt-2 text-xs text-[#646B8A]">
+                Draft {{ $konserPerStatus['draft'] }} &middot;
+                Ditolak {{ $konserPerStatus['rejected'] }} &middot;
+                Ditutup {{ $konserPerStatus['closed'] }}
+            </p>
         </div>
         <div class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
-            <p class="text-sm text-[#646B8A]">Total Tiket Terjual</p>
-            <p class="mt-1 text-3xl font-bold text-[#23238E]">{{ $tiketTerjual }}</p>
+            <p class="text-sm text-[#646B8A]">Transaksi Lunas &amp; Tiket</p>
+            <p class="mt-1 text-3xl font-bold text-[#23238E]">{{ $transaksiSukses }} <span class="text-sm font-normal text-[#646B8A]">({{ $tiketTerjual }} tiket)</span></p>
         </div>
         <div class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
-            <p class="text-sm text-[#646B8A]">Total Perputaran Dana</p>
+            <p class="text-sm text-[#646B8A]">Total Pendapatan Platform</p>
             <p class="mt-1 text-2xl font-bold text-[#23238E]">Rp {{ number_format($perputaranDana, 0, ',', '.') }}</p>
         </div>
     </div>
@@ -37,7 +48,7 @@
                             <p class="truncate font-medium text-sm">{{ $konser->title }}</p>
                             <p class="text-xs text-[#646B8A]">{{ $konser->user->name ?? '-' }} &middot; {{ $konser->city }}</p>
                         </div>
-                        <a href="{{ route('admin.concerts.show', $konser) }}" class="shrink-0 rounded bg-[#23238E] px-3 py-1 text-xs font-medium text-white hover:bg-[#3C84D8]">Tinjau</a>
+                        <a href="{{ route('admin.concerts.show', $konser) }}" class="shrink-0 rounded-xl bg-[#23238E] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3C84D8]">Tinjau</a>
                     </div>
                 @empty
                     <p class="px-4 py-6 text-center text-sm text-[#646B8A]">Tidak ada konser yang menunggu moderasi.</p>

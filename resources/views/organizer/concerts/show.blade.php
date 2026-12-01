@@ -17,6 +17,12 @@
 
             <div>
                 <h1 class="text-2xl font-bold tracking-tight text-[#23238E]">{{ $concert->title }}</h1>
+                @if ($concert->status === 'rejected' && $concert->rejection_reason)
+                    <div class="mt-4 rounded-xl border border-[#BE123C]/20 bg-[#FFE4E6] p-4 text-sm text-[#BE123C]">
+                        <p class="font-bold">Konser Ditolak oleh Admin:</p>
+                        <p class="mt-1">{{ $concert->rejection_reason }}</p>
+                    </div>
+                @endif
                 <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                     <div><dt class="text-[#646B8A]">Status Moderasi</dt>
                          <dd>

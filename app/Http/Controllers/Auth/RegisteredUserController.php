@@ -25,21 +25,37 @@ class RegisteredUserController extends Controller
             $request->merge(['email' => strtolower(trim($request->input('email')))]);
         }
 
-        $request->validate([
+        if ($request->filled('username')) {
+            $request->merge(['username' => strtolower(trim($request->input('username')))]);
+        }
+
+        $validated = $request->validate([
             'account_type' => ['nullable', 'in:customer,eo'],
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['nullable', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
+            'whatsapp' => ['nullable', 'string', 'max:25'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
+            'organization_name' => ['required_if:account_type,eo', 'nullable', 'string', 'max:255'],
+            'office_address' => ['required_if:account_type,eo', 'nullable', 'string'],
+            'eo_description' => ['required_if:account_type,eo', 'nullable', 'string'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        $isEo = ($validated['account_type'] ?? 'customer') === 'eo';
+
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'name' => $validated['name'],
+            'username' => $validated['username'] ?? null,
+            'whatsapp' => $validated['whatsapp'] ?? null,
+            'email' => $validated['email'],
+            'organization_name' => $isEo ? ($validated['organization_name'] ?? null) : null,
+            'office_address' => $isEo ? ($validated['office_address'] ?? null) : null,
+            'eo_description' => $isEo ? ($validated['eo_description'] ?? null) : null,
+            'password' => Hash::make($validated['password']),
+            'is_active' => true,
         ]);
 
-        $role = $request->input('account_type') === 'eo' ? 'organizer' : 'customer';
-        $user->assignRole($role);
+        $user->assignRole($isEo ? 'organizer' : 'customer');
 
         event(new Registered($user));
 

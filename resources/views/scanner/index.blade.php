@@ -48,7 +48,7 @@
         })"
     >
         {{-- Camera QR Scanner Card --}}
-        <section class="rounded-3xl border-2 border-[#23238E] bg-white p-5 shadow-[5px_5px_0px_#23238E]">
+        <section class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 class="text-lg font-extrabold text-[#23238E]">Pindai QR Code Tiket</h1>
@@ -69,12 +69,12 @@
             <div class="mt-4 overflow-hidden rounded-2xl border border-[#E2E7F5] bg-stone-900">
                 <div id="qr-reader" class="w-full"></div>
                 <div x-show="!cameraRunning" class="flex flex-col items-center justify-center px-4 py-12 text-center text-stone-300">
-                    <svg class="h-10 w-10 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <svg class="h-10 w-10 text-[#646B8A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                         <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
                         <rect x="7" y="7" width="10" height="10" rx="1" />
                     </svg>
                     <p class="mt-2 text-sm font-medium">Kamera belum aktif</p>
-                    <p class="mt-1 text-xs text-stone-400">Tekan tombol "Aktifkan Kamera" atau masukkan kode tiket secara manual di bawah.</p>
+                    <p class="mt-1 text-xs text-[#646B8A]">Tekan tombol "Aktifkan Kamera" atau masukkan kode tiket secara manual di bawah.</p>
                 </div>
             </div>
 
@@ -85,8 +85,9 @@
                 <input
                     type="text"
                     x-model="manualCode"
-                    placeholder="Atau ketik kode tiket manual (mis. TIX-2026-XXXX)"
-                    class="flex-1 rounded-xl border border-[#E2E7F5] bg-[#F6F8FC] px-3.5 py-2.5 font-mono text-sm text-[#18184A] focus:border-[#3C84D8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F5A4E3]"
+                    @input="manualCode = manualCode.toUpperCase()"
+                    placeholder="Atau ketik kode tiket manual (mis. EVT-8A9X2B1C)"
+                    class="flex-1 rounded-xl border border-[#E2E7F5] bg-[#F6F8FC] px-3.5 py-2.5 font-mono text-sm uppercase text-[#18184A] focus:border-[#3C84D8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F5A4E3]"
                 />
                 <button
                     type="submit"

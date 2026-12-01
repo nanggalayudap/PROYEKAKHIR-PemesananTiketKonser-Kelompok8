@@ -64,16 +64,27 @@
             </div>
         </div>
 
-        {{-- Bukti & tindakan --}}
+        {{-- Bukti & identitas & tindakan --}}
         <aside class="space-y-5">
             @if ($order->payment_proof)
                 <div class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
-                    <h2 class="font-semibold mb-3">Bukti Pembayaran</h2>
-                    <img src="{{ asset('storage/' . $order->payment_proof) }}" alt="Bukti Transfer" class="w-full rounded-lg border border-[#E2E7F5] object-contain">
+                    <h2 class="font-semibold mb-3 text-[#23238E]">Bukti Pembayaran</h2>
+                    <img src="{{ asset('storage/' . $order->payment_proof) }}" alt="Bukti Transfer" class="w-full rounded-xl border border-[#E2E7F5] object-contain">
                 </div>
             @else
-                <div class="rounded-xl border border-dashed border-[#E2E7F5] bg-[#F6F8FC] p-5 text-center text-sm text-[#646B8A]">
+                <div class="rounded-2xl border border-dashed border-[#E2E7F5] bg-[#F6F8FC] p-5 text-center text-sm text-[#646B8A]">
                     Pembeli belum mengunggah bukti pembayaran.
+                </div>
+            @endif
+
+            @if ($order->identity_card)
+                <div class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
+                    <h2 class="font-semibold mb-3 text-[#23238E]">Foto Identitas Pembeli</h2>
+                    <img src="{{ asset('storage/' . $order->identity_card) }}" alt="Identitas Pembeli" class="w-full rounded-xl border border-[#E2E7F5] object-contain">
+                </div>
+            @else
+                <div class="rounded-2xl border border-dashed border-[#E2E7F5] bg-[#F6F8FC] p-5 text-center text-sm text-[#646B8A]">
+                    Foto identitas pembeli belum tersedia.
                 </div>
             @endif
 

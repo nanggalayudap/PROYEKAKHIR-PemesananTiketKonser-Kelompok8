@@ -38,15 +38,20 @@ class ConcertController extends Controller
     public function updateStatus(Request $request, Concert $concert): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'in:draft,published,closed'],
+            'status' => ['required', 'in:draft,published,rejected,closed'],
+            'rejection_reason' => ['nullable', 'string', 'max:1000', 'required_if:status,rejected'],
+        ], [
+            'rejection_reason.required_if' => 'Alasan penolakan wajib diisi jika konser ditolak.',
         ]);
 
         $concert->update([
             'status' => $validated['status'],
+            'rejection_reason' => $validated['status'] === 'rejected' ? $validated['rejection_reason'] : null,
         ]);
 
         $pesanStatus = match ($validated['status']) {
             'published' => 'Konser disetujui dan resmi tayang di katalog.',
+            'rejected' => 'Konser ditolak beserta catatan alasan penolakan.',
             'closed' => 'Konser telah ditutup.',
             default => 'Status konser dikembalikan ke draft.',
         };

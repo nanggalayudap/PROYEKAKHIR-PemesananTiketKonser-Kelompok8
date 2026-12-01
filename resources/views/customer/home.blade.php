@@ -1,4 +1,6 @@
 <x-eventra-layout title="Beranda">
+    <x-eventra-banner />
+
     @if ($featured)
         <section class="overflow-hidden rounded-2xl bg-[#23238E] text-white shadow-sm">
             <div class="grid md:grid-cols-2">
@@ -29,7 +31,7 @@
         </section>
     @endif
 
-    <section class="mt-12">
+    <section id="daftar-konser" class="mt-12 scroll-mt-20">
         <div class="flex items-end justify-between">
             <h2 class="text-2xl font-bold tracking-tight text-[#23238E]">Rekomendasi konser</h2>
             <a href="{{ route('concerts.index') }}" class="text-sm font-semibold text-[#3C84D8] transition-colors hover:text-[#23238E] hover:underline">Lihat semua &rarr;</a>

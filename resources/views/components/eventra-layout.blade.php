@@ -57,7 +57,11 @@
                             @role('organizer')
                                 Panel EO
                             @else
-                                Dashboard
+                                @role('scanner')
+                                    Panel Scanner
+                                @else
+                                    Dashboard
+                                @endrole
                             @endrole
                         @endrole
                     </a>
