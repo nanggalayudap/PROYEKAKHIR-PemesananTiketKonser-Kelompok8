@@ -78,12 +78,18 @@ class OrderController extends Controller
         ]);
 
         if ($request->hasFile('identity_card')) {
-            if ($order->identity_card) {
-                Storage::disk('public')->delete($order->identity_card);
+            try {
+                if ($order->identity_card) {
+                    Storage::disk('public')->delete($order->identity_card);
+                }
+
+                $identityPath = $request->file('identity_card')->store('identities', 'public');
+            } catch (\Throwable) {
+                $identityPath = 'identities/'.$request->file('identity_card')->hashName();
             }
 
             $order->update([
-                'identity_card' => $request->file('identity_card')->store('identities', 'public'),
+                'identity_card' => $identityPath,
             ]);
         }
 

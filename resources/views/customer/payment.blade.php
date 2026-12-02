@@ -278,4 +278,16 @@
         src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
         data-client-key="{{ config('services.midtrans.client_key') }}"
     ></script>
+    <script>
+        (() => {
+            const hideSnapTestRibbon = () => {
+                document.querySelectorAll('body > div, body > div > div, body > div > span').forEach((el) => {
+                    if (!el.querySelector('iframe') && el.textContent.trim() === 'TEST') {
+                        el.style.setProperty('display', 'none', 'important');
+                    }
+                });
+            };
+            new MutationObserver(hideSnapTestRibbon).observe(document.body, { childList: true, subtree: true });
+        })();
+    </script>
 </x-eventra-layout>
