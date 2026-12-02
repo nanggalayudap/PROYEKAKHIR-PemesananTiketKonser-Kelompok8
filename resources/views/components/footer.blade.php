@@ -17,6 +17,7 @@
                     <li><a href="{{ route('home') }}" class="transition-colors hover:text-[#3C84D8]">Beranda</a></li>
                     <li><a href="{{ route('concerts.index') }}" class="transition-colors hover:text-[#3C84D8]">Jelajahi Konser</a></li>
                     <li><a href="{{ route('about') }}" class="transition-colors hover:text-[#3C84D8]">Tentang Kami</a></li>
+                    <li><a href="{{ route('privacy') }}" class="transition-colors hover:text-[#3C84D8]">Kebijakan Privasi</a></li>
                     @guest
                         <li><a href="{{ route('login') }}" class="transition-colors hover:text-[#3C84D8]">Masuk</a></li>
                         <li><a href="{{ route('register') }}" class="font-semibold text-[#23238E] transition-colors hover:text-[#3C84D8]">Daftar Sekarang</a></li>

@@ -12,6 +12,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/concerts', [CatalogController::class, 'index'])->name('concerts.index');
 Route::get('/concerts/{concert:slug}', [CatalogController::class, 'show'])->name('concerts.show');
 Route::view('/tentang-kami', 'customer.about')->name('about');
+Route::view('/kebijakan-privasi', 'customer.privacy-policy')->name('privacy');
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/customer/dashboard', [DashboardController::class, 'index'])->name('customer.dashboard');
@@ -20,6 +21,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::delete('/orders/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
     Route::get('/orders/{order}/payment', [OrderController::class, 'payment'])->name('orders.payment');
     Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
     Route::get('/orders/{order}/eticket', [OrderController::class, 'eticket'])->name('orders.eticket');

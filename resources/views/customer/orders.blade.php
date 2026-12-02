@@ -32,6 +32,13 @@
                                 <a href="{{ route('orders.eticket', $order) }}" class="font-medium text-[#3C84D8] hover:underline">E-Ticket</a>
                             @endif
                             <a href="{{ route('orders.show', $order) }}" class="text-[#646B8A] hover:underline">Detail</a>
+                            @if ($status === 'expired')
+                                <form method="POST" action="{{ route('orders.destroy', $order) }}" class="inline" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa {{ $order->order_code }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="font-semibold text-[#BE123C] hover:underline">Hapus</button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty

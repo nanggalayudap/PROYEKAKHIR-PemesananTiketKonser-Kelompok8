@@ -97,7 +97,7 @@
                             <span>Total</span><span class="font-semibold" x-text="rupiah(total)"></span>
                         </div>
                         <button class="w-full rounded bg-[#23238E] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] hover:shadow">Pesan sekarang</button>
-                        <p class="text-xs text-[#646B8A]">Pesanan harus dibayar dalam 24 jam, jika tidak akan dibatalkan otomatis.</p>
+                        <p class="text-xs text-[#646B8A]">Pesanan harus dibayar dalam 1 jam (60 menit), jika tidak akan dibatalkan otomatis.</p>
                     </form>
                 @endif
             @endguest

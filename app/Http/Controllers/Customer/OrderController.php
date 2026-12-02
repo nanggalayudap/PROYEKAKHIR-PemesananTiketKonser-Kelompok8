@@ -4,12 +4,21 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
 {
     public function index()
     {
+        Order::where('user_id', auth()->id())
+            ->where('status', 'pending')
+            ->where('expires_at', '<=', now())
+            ->get()
+            ->each
+            ->expireIfPastDue();
+
         $orders = Order::with('concert')->withCount('tickets')
             ->where('user_id', auth()->id())
             ->latest()
@@ -21,6 +30,7 @@ class OrderController extends Controller
     public function show(Order $order)
     {
         $this->ownOrFail($order);
+        $order->expireIfPastDue();
         $order->load(['concert', 'tickets.ticketType']);
 
         return view('customer.order-show', compact('order'));
@@ -29,6 +39,7 @@ class OrderController extends Controller
     public function payment(Order $order)
     {
         $this->ownOrFail($order);
+        $order->expireIfPastDue();
 
         if ($order->effectiveStatus() !== 'pending') {
             return redirect()->route('orders.show', $order);
@@ -42,6 +53,7 @@ class OrderController extends Controller
     public function uploadProof(Request $request, Order $order)
     {
         $this->ownOrFail($order);
+        $order->expireIfPastDue();
 
         if ($order->effectiveStatus() !== 'pending') {
             return redirect()->route('orders.show', $order)
@@ -83,6 +95,30 @@ class OrderController extends Controller
         $order->load(['concert', 'tickets.ticketType']);
 
         return view('customer.eticket', compact('order'));
+    }
+
+    public function destroy(Order $order): RedirectResponse
+    {
+        $this->ownOrFail($order);
+        $order->expireIfPastDue();
+
+        abort_unless(
+            $order->effectiveStatus() === 'expired',
+            422,
+            'Hanya riwayat pesanan yang sudah kedaluwarsa yang dapat dihapus.'
+        );
+
+        if ($order->payment_proof) {
+            Storage::disk('public')->delete($order->payment_proof);
+        }
+        if ($order->identity_card) {
+            Storage::disk('public')->delete($order->identity_card);
+        }
+
+        $order->delete();
+
+        return redirect()->route('orders.index')
+            ->with('success', 'Riwayat pesanan kedaluwarsa berhasil dihapus.');
     }
 
     private function ownOrFail(Order $order): void

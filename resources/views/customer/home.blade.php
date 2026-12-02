@@ -1,8 +1,15 @@
 <x-eventra-layout title="Beranda">
     <x-eventra-banner />
 
+    {{-- Navigasi 3 bagian dalam satu halaman --}}
+    <div class="mb-8 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#E2E7F5] bg-white p-2 shadow-sm sm:w-fit sm:mx-auto">
+        <a href="#unggulan" class="rounded-xl px-4 py-2 text-xs font-semibold text-[#23238E] transition hover:bg-[#E0EEFF]">1. Konser Unggulan</a>
+        <a href="#rekomendasi" class="rounded-xl px-4 py-2 text-xs font-semibold text-[#646B8A] transition hover:bg-[#E0EEFF] hover:text-[#23238E]">2. Rekomendasi</a>
+        <a href="#daftar-konser" class="rounded-xl px-4 py-2 text-xs font-semibold text-[#646B8A] transition hover:bg-[#E0EEFF] hover:text-[#23238E]">3. Jadwal Mendatang</a>
+    </div>
+
     @if ($featured)
-        <section class="overflow-hidden rounded-2xl bg-[#23238E] text-white shadow-sm">
+        <section id="unggulan" class="scroll-mt-20 overflow-hidden rounded-2xl bg-[#23238E] text-white shadow-sm">
             <div class="grid md:grid-cols-2">
                 <div class="flex flex-col justify-center p-8 md:p-12">
                     <span class="inline-block w-fit rounded-full bg-[#FCE2C1] px-3 py-1 text-xs font-bold text-[#23238E]">Konser Unggulan</span>
@@ -31,7 +38,7 @@
         </section>
     @endif
 
-    <section id="daftar-konser" class="mt-12 scroll-mt-20">
+    <section id="rekomendasi" class="mt-12 scroll-mt-20">
         <div class="flex items-end justify-between">
             <h2 class="text-2xl font-bold tracking-tight text-[#23238E]">Rekomendasi konser</h2>
             <a href="{{ route('concerts.index') }}" class="text-sm font-semibold text-[#3C84D8] transition-colors hover:text-[#23238E] hover:underline">Lihat semua &rarr;</a>
@@ -45,7 +52,7 @@
         </div>
     </section>
 
-    <section class="mt-12">
+    <section id="daftar-konser" class="mt-12 scroll-mt-20">
         <h2 class="text-2xl font-bold tracking-tight text-[#23238E]">Konser yang akan datang</h2>
         <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($upcomingList as $concert)

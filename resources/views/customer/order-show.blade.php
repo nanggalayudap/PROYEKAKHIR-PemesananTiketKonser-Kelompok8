@@ -24,8 +24,17 @@
                 <p>Pembayaran ditolak oleh penyelenggara dan kuota tiket dikembalikan. Jika masih ingin membeli, silakan buat pesanan baru.</p>
                 <a href="{{ route('concerts.show', $order->concert) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Buat pesanan baru</a>
             @else
-                <p>Batas waktu pembayaran 24 jam telah habis, pesanan dibatalkan dan kuota dikembalikan.</p>
-                <a href="{{ route('concerts.show', $order->concert) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Buat pesanan baru</a>
+                <p>Batas waktu pembayaran 1 jam (60 menit) telah habis, pesanan dibatalkan dan kuota dikembalikan.</p>
+                <div class="mt-3 flex flex-wrap items-center gap-3">
+                    <a href="{{ route('concerts.show', $order->concert) }}" class="inline-block rounded-xl bg-[#23238E] px-4 py-2 font-semibold text-white transition hover:bg-[#3C84D8]">Buat pesanan baru</a>
+                    <form method="POST" action="{{ route('orders.destroy', $order) }}" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa ini?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="rounded-xl bg-[#FFE4E6] px-4 py-2 font-bold text-[#BE123C] transition hover:bg-[#BE123C] hover:text-white">
+                            Hapus Riwayat
+                        </button>
+                    </form>
+                </div>
             @endif
         </div>
 

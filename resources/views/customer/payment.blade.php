@@ -12,13 +12,24 @@
              x-data="{
                  end: new Date('{{ $order->expires_at->toIso8601String() }}'),
                  left: '',
+                 expired: false,
                  tick() {
                      const s = Math.max(0, Math.floor((this.end - new Date()) / 1000));
+                     this.expired = s === 0;
                      this.left = [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
                  }
              }" x-init="tick(); setInterval(() => tick(), 1000)">
-            Selesaikan pembayaran sebelum <strong>{{ $order->expires_at->format('d M Y, H:i') }}</strong>
-            (sisa waktu <strong x-text="left"></strong>). Lewat batas ini pesanan dibatalkan otomatis.
+            <template x-if="!expired">
+                <p>
+                    Selesaikan pembayaran dalam <strong>1 jam (60 menit)</strong> sebelum <strong>{{ $order->expires_at->format('d M Y, H:i') }}</strong>
+                    (sisa waktu <strong x-text="left"></strong>). Lewat batas ini pesanan dibatalkan otomatis.
+                </p>
+            </template>
+            <template x-if="expired">
+                <p class="font-semibold text-[#BE123C]">
+                    Waktu pembayaran telah habis. Silakan muat ulang halaman untuk memperbarui status pesanan.
+                </p>
+            </template>
         </div>
 
         {{-- QRIS Card --}}
@@ -124,7 +135,9 @@
                         <input type="checkbox" name="privacy_policy" value="1" required {{ old('privacy_policy') ? 'checked' : '' }}
                                class="mt-0.5 h-4 w-4 rounded border-[#E2E7F5] text-[#23238E] focus:ring-[#3C84D8]">
                         <span>
-                            Saya menyatakan bahwa data identitas dan bukti pembayaran yang saya unggah adalah benar, serta menyetujui <strong>Kebijakan Privasi EVENTRA</strong> terkait verifikasi tiket konser.
+                            Saya menyatakan bahwa data identitas dan bukti pembayaran yang saya unggah adalah benar, serta menyetujui
+                            <a href="{{ route('privacy') }}" target="_blank" class="font-semibold text-[#3C84D8] underline hover:text-[#23238E]">Kebijakan Privasi EVENTRA</a>
+                            terkait verifikasi tiket konser.
                         </span>
                     </label>
                 </div>
