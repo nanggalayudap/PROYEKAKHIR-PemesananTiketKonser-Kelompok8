@@ -90,7 +90,7 @@
 
             <div class="mt-auto border-t border-[#E2E7F5] px-3 pt-4">
                 <a href="{{ route('home') }}" class="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold text-[#3C84D8] hover:bg-[#F6F8FC] hover:text-[#23238E]">
-                    &larr; Kembali ke situs publik
+                    Kembali ke situs publik
                 </a>
             </div>
         </aside>

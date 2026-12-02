@@ -3,18 +3,13 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Ticket;
+use Illuminate\Http\RedirectResponse;
 
 class TicketController extends Controller
 {
-    /** Tiket Saya: semua tiket dari pesanan yang sudah lunas. */
-    public function index()
+    /** Tiket Saya digabung dengan Dashboard Customer. */
+    public function index(): RedirectResponse
     {
-        $tickets = Ticket::with(['ticketType', 'order.concert'])
-            ->whereHas('order', fn ($q) => $q->where('user_id', auth()->id())->where('status', 'paid'))
-            ->latest()
-            ->paginate(12);
-
-        return view('customer.tickets', compact('tickets'));
+        return redirect()->route('customer.dashboard');
     }
 }

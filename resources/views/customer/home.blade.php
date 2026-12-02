@@ -2,10 +2,18 @@
     <x-eventra-banner />
 
     {{-- Navigasi 3 bagian dalam satu halaman --}}
-    <div class="mb-8 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#E2E7F5] bg-white p-2 shadow-sm sm:w-fit sm:mx-auto">
-        <a href="#unggulan" class="rounded-xl px-4 py-2 text-xs font-semibold text-[#23238E] transition hover:bg-[#E0EEFF]">1. Konser Unggulan</a>
-        <a href="#rekomendasi" class="rounded-xl px-4 py-2 text-xs font-semibold text-[#646B8A] transition hover:bg-[#E0EEFF] hover:text-[#23238E]">2. Rekomendasi</a>
-        <a href="#daftar-konser" class="rounded-xl px-4 py-2 text-xs font-semibold text-[#646B8A] transition hover:bg-[#E0EEFF] hover:text-[#23238E]">3. Jadwal Mendatang</a>
+    <div class="mb-8 flex justify-center" x-data="{ tab: 'unggulan' }">
+        <div class="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#E2E7F5] bg-white p-1 shadow-sm">
+            <a href="#unggulan" @click="tab = 'unggulan'"
+               :class="tab === 'unggulan' ? 'bg-[#23238E] text-white shadow-sm' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]'"
+               class="rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-150">Konser Unggulan</a>
+            <a href="#rekomendasi" @click="tab = 'rekomendasi'"
+               :class="tab === 'rekomendasi' ? 'bg-[#23238E] text-white shadow-sm' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]'"
+               class="rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-150">Rekomendasi</a>
+            <a href="#daftar-konser" @click="tab = 'daftar'"
+               :class="tab === 'daftar' ? 'bg-[#23238E] text-white shadow-sm' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]'"
+               class="rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-150">Jadwal Mendatang</a>
+        </div>
     </div>
 
     @if ($featured)
@@ -20,7 +28,7 @@
                         <a href="{{ route('concerts.show', $featured) }}"
                            class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#23238E] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FCE2C1] hover:shadow-md">
                             Lihat Detail
-                            <span aria-hidden="true">&rarr;</span>
+                           
                         </a>
                     </div>
                 </div>
@@ -32,7 +40,7 @@
             </div>
         </section>
     @else
-        <section class="rounded-2xl bg-[#23238E] p-12 text-white shadow-sm">
+        <section id="unggulan" class="scroll-mt-20 rounded-2xl bg-[#23238E] p-12 text-white shadow-sm">
             <h1 class="text-3xl font-bold">Selamat datang di Eventra</h1>
             <p class="mt-2 text-[#E0EEFF]">Belum ada konser yang tayang. Pantau terus ya.</p>
         </section>
@@ -41,7 +49,7 @@
     <section id="rekomendasi" class="mt-12 scroll-mt-20">
         <div class="flex items-end justify-between">
             <h2 class="text-2xl font-bold tracking-tight text-[#23238E]">Rekomendasi konser</h2>
-            <a href="{{ route('concerts.index') }}" class="text-sm font-semibold text-[#3C84D8] transition-colors hover:text-[#23238E] hover:underline">Lihat semua &rarr;</a>
+            <a href="{{ route('concerts.index') }}" class="text-sm font-semibold text-[#3C84D8] transition-colors hover:text-[#23238E] hover:underline">Lihat semua</a>
         </div>
         <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             @forelse ($recommended as $concert)

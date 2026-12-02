@@ -12,7 +12,7 @@
                     <div class="space-y-1">
                         <p class="font-medium text-[#18184A]">{{ $ticket->attendee_name }}</p>
                         <p class="text-[#646B8A]">{{ $ticket->order->concert->event_date->format('d M Y, H:i') }}</p>
-                        <a href="{{ route('orders.eticket', $ticket->order) }}" class="mt-2 inline-block font-semibold text-[#3C84D8] hover:text-[#23238E] hover:underline">Lihat / Unduh Tiket &rarr;</a>
+                        <a href="{{ route('orders.eticket', $ticket->order) }}" class="mt-2 inline-block font-semibold text-[#3C84D8] hover:text-[#23238E] hover:underline">Lihat / Unduh Tiket</a>
                     </div>
                     @if ($ticket->order->status === 'paid')
                         <div class="flex shrink-0 flex-col items-center border-l-2 border-dashed border-[#E2E7F5] pl-4">

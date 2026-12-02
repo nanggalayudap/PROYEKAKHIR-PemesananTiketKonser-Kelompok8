@@ -25,42 +25,32 @@
         :style="`transform: translateX(-${active * 100}%)`"
     >
         {{-- Slide 1: Exploration --}}
-        <a href="#daftar-konser" class="block w-full shrink-0" style="background: linear-gradient(90deg, #F6F8FC 50%, #FCE2C1 50%);">
+        <a href="#daftar-konser" class="block w-full shrink-0">
             <img
-                src="{{ asset('images/banner/Gemini_Generated_Image_gdxdtfgdxdtfgdxd (2).jpg') }}"
-                alt="Eventra - Cari & Jelajahi Konser Favoritmu"
-                class="mx-auto block h-[220px] w-auto object-contain sm:h-[300px] md:h-[380px]"
+                src="{{ asset('images/banner/banner-1 (1).svg') }}"
+                alt="Eventra - Temukan Konser Favoritmu"
+                class="block h-auto w-full"
             >
         </a>
 
         {{-- Slide 2: Transaction --}}
-        <a href="{{ route('concerts.index') }}" class="block w-full shrink-0" style="background: linear-gradient(90deg, #F6F8FC 50%, #FCE2C1 50%);">
+        <a href="{{ route('concerts.index') }}" class="block w-full shrink-0">
             <img
-                src="{{ asset('images/banner/Gemini_Generated_Image_gdxdtfgdxdtfgdxd (1).jpg') }}"
-                alt="Eventra - Pesan Tiket Resmi & Aman"
-                class="mx-auto block h-[220px] w-auto object-contain sm:h-[300px] md:h-[380px]"
+                src="{{ asset('images/banner/banner-2 (1).svg') }}"
+                alt="Eventra - Pesan Cepat, QR Langsung Siap"
+                class="block h-auto w-full"
             >
         </a>
 
         {{-- Slide 3: Experience --}}
-        <a href="{{ route('concerts.index') }}" class="block w-full shrink-0" style="background: linear-gradient(90deg, #F6F8FC 50%, #FCE2C1 50%);">
+        <a href="{{ route('concerts.index') }}" class="block w-full shrink-0">
             <img
-                src="{{ asset('images/banner/Gemini_Generated_Image_gdxdtfgdxdtfgdxd.jpg') }}"
-                alt="Eventra - Nikmati Serunya Konser!"
-                class="mx-auto block h-[220px] w-auto object-contain sm:h-[300px] md:h-[380px]"
+                src="{{ asset('images/banner/banner-3 (1).svg') }}"
+                alt="Eventra - Nikmati Energi Panggung Terbaik"
+                class="block h-auto w-full"
             >
         </a>
     </div>
-
-    {{-- Prev / Next Buttons --}}
-    <button type="button" @click.prevent="prev()" aria-label="Slide sebelumnya"
-            class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-[#E2E7F5] bg-white/90 p-2 text-[#23238E] shadow-sm transition hover:bg-[#23238E] hover:text-white">
-        &larr;
-    </button>
-    <button type="button" @click.prevent="next()" aria-label="Slide berikutnya"
-            class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-[#E2E7F5] bg-white/90 p-2 text-[#23238E] shadow-sm transition hover:bg-[#23238E] hover:text-white">
-        &rarr;
-    </button>
 
     {{-- Indicator Dots --}}
     <div class="absolute bottom-3.5 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 backdrop-blur-sm">

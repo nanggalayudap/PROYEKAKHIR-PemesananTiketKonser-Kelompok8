@@ -24,7 +24,7 @@
             <p class="mt-1 text-sm font-semibold text-[#23238E]">Mulai Rp {{ number_format($minPrice, 0, ',', '.') }}</p>
         @endif
         <span class="mt-auto pt-3 inline-flex items-center gap-1 text-sm font-semibold text-[#3C84D8] transition-all duration-200 group-hover:gap-2 group-hover:text-[#23238E]">
-            Lihat Detail <span aria-hidden="true">&rarr;</span>
+            Lihat Detail
         </span>
     </div>
 </a>

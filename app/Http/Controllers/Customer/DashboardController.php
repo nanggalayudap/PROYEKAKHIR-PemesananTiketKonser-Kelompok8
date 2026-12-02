@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Concert;
+use App\Models\Order;
 use App\Models\Ticket;
 
 class DashboardController extends Controller
@@ -12,24 +12,35 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
+        // Tandai pesanan pending yang melewati 60 menit sebagai expired dan kembalikan kuota
+        Order::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->where('expires_at', '<=', now())
+            ->get()
+            ->each
+            ->expireIfPastDue();
+
+        $pendingOrders = $user->orders()
+            ->with('concert')
+            ->withCount('tickets')
+            ->where('status', 'pending')
+            ->where('expires_at', '>', now())
+            ->latest()
+            ->get();
+
         $stats = [
             'tickets' => Ticket::whereHas('order', fn ($q) => $q->where('user_id', $user->id)->where('status', 'paid'))->count(),
-            'pending' => $user->orders()->where('status', 'pending')->where('expires_at', '>', now())->count(),
+            'pending' => $pendingOrders->count(),
             'waiting' => $user->orders()->where('status', 'waiting_verification')->count(),
         ];
 
-        $recentOrders = $user->orders()->with('concert')->withCount('tickets')->latest()->take(3)->get();
+        $tickets = Ticket::with(['ticketType', 'order.concert'])
+            ->whereHas('order', fn ($q) => $q->where('user_id', $user->id)->where('status', 'paid'))
+            ->latest()
+            ->paginate(12);
 
-        $upcoming = Concert::where('status', 'published')->where('event_date', '>=', now());
+        $recentOrders = $user->orders()->with('concert')->withCount('tickets')->latest()->take(5)->get();
 
-        $recommended = (clone $upcoming)
-            ->with('ticketTypes')
-            ->withCount(['orders as sold_orders' => fn ($q) => $q->where('status', 'paid')])
-            ->orderByDesc('sold_orders')->orderBy('event_date')
-            ->take(3)->get();
-
-        $latest = (clone $upcoming)->with('ticketTypes')->latest()->take(3)->get();
-
-        return view('customer.dashboard', compact('stats', 'recentOrders', 'recommended', 'latest'));
+        return view('customer.dashboard', compact('stats', 'pendingOrders', 'tickets', 'recentOrders'));
     }
 }

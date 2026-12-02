@@ -173,7 +173,7 @@
                         href="{{ route('scanner.login') }}"
                         class="font-semibold text-[#23238E] hover:text-[#3C84D8] hover:underline"
                     >
-                        Masuk sebagai Scanner &rarr;
+                        Masuk sebagai Scanner
                     </a>
                 </div>
             @endif

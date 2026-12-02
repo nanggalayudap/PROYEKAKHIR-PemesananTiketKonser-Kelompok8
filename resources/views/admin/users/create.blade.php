@@ -1,6 +1,6 @@
 <x-admin-layout title="Tambah Pengguna">
     <div class="flex flex-wrap items-center gap-3">
-        <a href="{{ route('admin.users.index') }}" class="text-sm text-[#3C84D8] hover:underline">&larr; Kembali</a>
+        <a href="{{ route('admin.users.index') }}" class="text-sm text-[#3C84D8] hover:underline">Kembali</a>
         <span class="text-[#E2E7F5]">/</span>
         <span class="text-sm text-[#646B8A]">Tambah Pengguna Baru</span>
     </div>

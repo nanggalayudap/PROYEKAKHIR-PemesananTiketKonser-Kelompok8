@@ -1,7 +1,7 @@
 @php $status = $order->effectiveStatus(); @endphp
 <x-eventra-layout :title="'Pesanan ' . $order->order_code">
     <div class="mx-auto max-w-2xl">
-        <a href="{{ route('orders.index') }}" class="text-sm text-[#3C84D8] hover:underline">&larr; Pesanan Saya</a>
+        <a href="{{ route('orders.index') }}" class="text-sm text-[#3C84D8] hover:underline">Pesanan Saya</a>
 
         <div class="mt-4 flex items-start justify-between gap-4">
             <div>

@@ -85,6 +85,10 @@
                class="rounded-xl bg-[#FCE2C1] px-5 py-2.5 text-sm font-semibold text-[#23238E] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md">
                 Jelajahi Konser
             </a>
+            <a href="{{ route('privacy') }}"
+               class="rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[#23238E]">
+                Kebijakan Privasi
+            </a>
             @guest
                 <a href="{{ route('register') }}"
                    class="rounded-xl bg-[#3C84D8] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[#23238E] hover:shadow-md">

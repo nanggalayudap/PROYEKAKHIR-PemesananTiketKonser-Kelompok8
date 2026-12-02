@@ -136,7 +136,7 @@
                                class="mt-0.5 h-4 w-4 rounded border-[#E2E7F5] text-[#23238E] focus:ring-[#3C84D8]">
                         <span>
                             Saya menyatakan bahwa data identitas dan bukti pembayaran yang saya unggah adalah benar, serta menyetujui
-                            <a href="{{ route('privacy') }}" target="_blank" class="font-semibold text-[#3C84D8] underline hover:text-[#23238E]">Kebijakan Privasi EVENTRA</a>
+                            <a href="{{ route('privacy', ['order' => $order->id]) }}" class="font-semibold text-[#3C84D8] underline hover:text-[#23238E]">Kebijakan Privasi EVENTRA</a>
                             terkait verifikasi tiket konser.
                         </span>
                     </label>
@@ -149,6 +149,6 @@
             </form>
         </div>
 
-        <a href="{{ route('orders.index') }}" class="mt-6 inline-block text-sm font-medium text-[#3C84D8] hover:underline">&larr; Bayar nanti, lihat Pesanan Saya</a>
+        <a href="{{ route('orders.index') }}" class="mt-6 inline-block text-sm font-medium text-[#3C84D8] hover:underline">Bayar nanti, lihat Pesanan Saya</a>
     </div>
 </x-eventra-layout>

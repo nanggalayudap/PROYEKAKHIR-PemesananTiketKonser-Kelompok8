@@ -1,5 +1,8 @@
 <x-eventra-layout title="Riwayat Transaksi">
-    <h1 class="text-2xl font-bold tracking-tight text-[#23238E]">Riwayat Transaksi</h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold tracking-tight text-[#23238E]">Riwayat Transaksi</h1>
+        @include('customer.partials.profile-nav')
+    </div>
 
     <div class="mt-6 overflow-x-auto rounded-2xl border border-[#E2E7F5] bg-white shadow-sm">
         <table class="min-w-full text-sm">

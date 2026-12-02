@@ -1,7 +1,7 @@
 <x-eventra-layout title="E-Ticket">
     <div class="mx-auto max-w-2xl">
         <div class="flex items-center justify-between print:hidden">
-            <a href="{{ route('orders.show', $order) }}" class="text-sm font-medium text-[#3C84D8] hover:underline">&larr; Detail pesanan</a>
+            <a href="{{ route('orders.show', $order) }}" class="text-sm font-medium text-[#3C84D8] hover:underline">Detail pesanan</a>
             <button onclick="window.print()" class="rounded-xl bg-[#23238E] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] hover:shadow">Cetak / simpan PDF</button>
         </div>
 
