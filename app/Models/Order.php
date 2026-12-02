@@ -13,17 +13,22 @@ class Order extends Model
         'user_id',
         'concert_id',
         'order_code',
+        'midtrans_order_id',
+        'snap_token',
+        'payment_type',
         'total_price',
         'payment_proof',
         'identity_card',
         'status',
         'expires_at',
+        'paid_at',
     ];
 
     protected function casts(): array
     {
         return [
             'expires_at' => 'datetime',
+            'paid_at' => 'datetime',
         ];
     }
 
@@ -37,7 +42,7 @@ class Order extends Model
     }
 
     /**
-     * Tandai pesanan pending yang melewati batas 60 menit sebagai expired dan kembalikan kuota tiket.
+     * Tandai pesanan pending yang melewati batas 15 menit sebagai expired dan kembalikan kuota tiket.
      */
     public function expireIfPastDue(): void
     {
@@ -49,6 +54,51 @@ class Order extends Model
             $locked = self::with('tickets')->lockForUpdate()->find($this->id);
 
             if (! $locked || $locked->status !== 'pending') {
+                return;
+            }
+
+            $locked->tickets->groupBy('ticket_type_id')->each(
+                fn ($tickets, $typeId) => TicketType::whereKey($typeId)->increment('quota', $tickets->count())
+            );
+
+            $locked->update(['status' => 'expired']);
+            $this->status = 'expired';
+        });
+    }
+
+    /**
+     * Tandai pesanan lunas secara idempoten (untuk webhook Midtrans / verifikasi).
+     */
+    public function markAsPaid(?string $paymentType = null): void
+    {
+        DB::transaction(function () use ($paymentType): void {
+            $locked = self::with('tickets')->lockForUpdate()->find($this->id);
+
+            if (! $locked || $locked->status === 'paid') {
+                return;
+            }
+
+            $locked->update([
+                'status' => 'paid',
+                'payment_type' => $paymentType ?? $locked->payment_type,
+                'paid_at' => $locked->paid_at ?? now(),
+            ]);
+
+            $this->status = 'paid';
+            $this->payment_type = $locked->payment_type;
+            $this->paid_at = $locked->paid_at;
+        });
+    }
+
+    /**
+     * Tandai pesanan expired dan kembalikan kuota tiket secara idempoten.
+     */
+    public function markAsExpired(): void
+    {
+        DB::transaction(function (): void {
+            $locked = self::with('tickets')->lockForUpdate()->find($this->id);
+
+            if (! $locked || in_array($locked->status, ['expired', 'paid'], true)) {
                 return;
             }
 

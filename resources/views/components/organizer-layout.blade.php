@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title . ' — ' : '' }}Organizer · Eventra</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>[x-cloak]{display:none!important}</style>
+    <style>[x-cloak]{display:none!important}@media(min-width:1024px){.sidebar-sticky{position:sticky;top:4rem;height:calc(100vh - 4rem);overflow-y:auto}}</style>
 </head>
 <body class="min-h-screen bg-[#F6F8FC] text-[#18184A] antialiased selection:bg-[#23238E] selection:text-white">
 
@@ -58,7 +58,7 @@
 
         {{-- Sidebar --}}
         <aside :class="open ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed inset-y-0 top-16 z-20 flex w-64 flex-col border-r border-[#E2E7F5] bg-white pt-5 pb-6 transition-transform duration-200 ease-in-out lg:static lg:translate-x-0">
+               class="sidebar-sticky fixed inset-y-0 top-16 z-20 flex w-64 shrink-0 flex-col border-r border-[#E2E7F5] bg-white pt-5 pb-6 transition-transform duration-200 ease-in-out lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 lg:overflow-y-auto">
             <p class="px-5 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#646B8A]">Menu Organizer</p>
             <nav class="flex-1 space-y-1 px-3">
                 <a href="{{ route('organizer.dashboard') }}"
@@ -70,11 +70,6 @@
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors {{ request()->routeIs('organizer.concerts.*', 'organizer.ticket-types.*') ? 'bg-[#23238E] text-white shadow-sm' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">
                     <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
                     Konser Saya
-                </a>
-                <a href="{{ route('organizer.orders.index') }}"
-                   class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors {{ request()->routeIs('organizer.orders.*') ? 'bg-[#23238E] text-white shadow-sm' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">
-                    <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Verifikasi Pembayaran
                 </a>
                 <a href="{{ route('organizer.checkin.index') }}"
                    class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors {{ request()->routeIs('organizer.checkin.*') ? 'bg-[#23238E] text-white shadow-sm' : 'text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]' }}">

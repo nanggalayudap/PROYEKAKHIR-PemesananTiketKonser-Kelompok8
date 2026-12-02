@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ConcertController as AdminConcertController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,10 +23,10 @@ Route::get('/dashboard', function () {
         return redirect()->route('scanner.dashboard');
     }
 
-    return redirect()->route('customer.dashboard');
+    return redirect()->route('home');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-//admin
+// admin
 
 Route::middleware(['auth', 'role:admin', 'can:access-admin'])
     ->prefix('admin')
@@ -48,6 +49,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handle'])
+    ->name('midtrans.notification');
 
 require __DIR__.'/customer.php';
 require __DIR__.'/auth.php';

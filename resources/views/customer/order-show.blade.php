@@ -15,20 +15,56 @@
             @if ($status === 'pending')
                 <p>Pesanan menunggu pembayaran sampai {{ $order->expires_at->format('d M Y, H:i') }}.</p>
                 @can('pay', $order)
-                    <a href="{{ route('orders.payment', $order) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Bayar sekarang</a>
+                    <div class="mt-3 flex flex-wrap items-center gap-2.5"
+                         x-data="{
+                             checking: false,
+                             msg: '',
+                             async checkNow() {
+                                 this.checking = true;
+                                 this.msg = '';
+                                 try {
+                                     const res = await fetch('{{ route('orders.check-status', $order) }}', {
+                                         method: 'POST',
+                                         headers: {
+                                             'Content-Type': 'application/json',
+                                             'Accept': 'application/json',
+                                             'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                             'X-Requested-With': 'XMLHttpRequest',
+                                         },
+                                     });
+                                     const data = await res.json();
+                                     if (res.ok && (data.paid || data.status === 'expired')) {
+                                         window.location.href = data.redirect_url;
+                                         return;
+                                     }
+                                     this.msg = 'Status masih menunggu pembayaran.';
+                                 } catch {
+                                     this.msg = 'Gagal memeriksa status pembayaran.';
+                                 } finally {
+                                     this.checking = false;
+                                 }
+                             }
+                         }">
+                        <a href="{{ route('orders.payment', $order) }}" class="inline-block rounded-xl bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Bayar sekarang</a>
+                        @if ($order->midtrans_order_id)
+                            <button type="button" @click="checkNow()" :disabled="checking"
+                                    class="rounded-xl border border-[#23238E] px-4 py-2 font-semibold text-[#23238E] hover:bg-[#E0EEFF] disabled:opacity-60">
+                                <span x-text="checking ? 'Mengecek...' : 'Cek Status Pembayaran'"></span>
+                            </button>
+                        @endif
+                        <p x-show="msg" x-cloak class="w-full text-xs text-[#646B8A]" x-text="msg"></p>
+                    </div>
                 @endcan
-            @elseif ($status === 'waiting_verification')
-                <p>Bukti pembayaran sudah diterima. Penyelenggara sedang memeriksanya.</p>
             @elseif ($status === 'paid')
                 <p>Pembayaran disetujui. E-ticket sudah terbit.</p>
                 @can('viewEticket', $order)
                     <a href="{{ route('orders.eticket', $order) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Lihat dan unduh E-Ticket</a>
                 @endcan
             @elseif ($status === 'rejected')
-                <p>Pembayaran ditolak oleh penyelenggara dan kuota tiket dikembalikan. Jika masih ingin membeli, silakan buat pesanan baru.</p>
+                <p>Pembayaran dibatalkan dan kuota tiket dikembalikan. Jika masih ingin membeli, silakan buat pesanan baru.</p>
                 <a href="{{ route('concerts.show', $order->concert) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Buat pesanan baru</a>
             @else
-                <p>Batas waktu pembayaran 1 jam (60 menit) telah habis, pesanan dibatalkan dan kuota dikembalikan.</p>
+                <p>Batas waktu pembayaran 15 menit telah habis, pesanan dibatalkan dan kuota dikembalikan.</p>
                 <div class="mt-3 flex flex-wrap items-center gap-3">
                     <a href="{{ route('concerts.show', $order->concert) }}" class="inline-block rounded-xl bg-[#23238E] px-4 py-2 font-semibold text-white transition hover:bg-[#3C84D8]">Buat pesanan baru</a>
                     @can('delete', $order)
@@ -54,6 +90,12 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($order->identity_card)
+                <p class="mt-3 border-t border-[#E2E7F5] pt-3 text-xs text-[#646B8A]">
+                    Foto identitas sudah diunggah.
+                    <a href="{{ asset('storage/' . $order->identity_card) }}" target="_blank" rel="noopener noreferrer" class="font-medium text-[#3C84D8] underline hover:text-[#23238E]">Lihat dokumen</a>
+                </p>
+            @endif
             <p class="mt-3 flex justify-between border-t border-[#E2E7F5] pt-3 text-sm font-semibold">
                 <span>Total</span><span>Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
             </p>

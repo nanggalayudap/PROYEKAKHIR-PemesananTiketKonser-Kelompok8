@@ -20,8 +20,8 @@ class CheckoutController extends Controller
 
         $data = $request->validate([
             'ticket_type_id' => ['required', 'integer'],
-            'attendees'      => ['required', 'array', 'min:1'],
-            'attendees.*'    => ['required', 'string', 'max:100'],
+            'attendees' => ['required', 'array', 'min:1'],
+            'attendees.*' => ['required', 'string', 'max:100'],
         ], [
             'attendees.*.required' => 'Nama pemegang tiket wajib diisi.',
         ]);
@@ -51,23 +51,23 @@ class CheckoutController extends Controller
             $type->decrement('quota', $qty);
 
             do {
-                $orderCode = 'ORD-' . strtoupper(Str::random(8));
+                $orderCode = 'ORD-'.strtoupper(Str::random(8));
             } while (Order::where('order_code', $orderCode)->exists());
 
             $order = Order::create([
-                'user_id'     => auth()->id(),
-                'concert_id'  => $concert->id,
-                'order_code'  => $orderCode,
+                'user_id' => auth()->id(),
+                'concert_id' => $concert->id,
+                'order_code' => $orderCode,
                 'total_price' => $type->price * $qty,
-                'status'      => 'pending',
-                'expires_at'  => now()->addMinutes(60),
+                'status' => 'pending',
+                'expires_at' => now()->addMinutes(15),
             ]);
 
             foreach ($names as $name) {
                 Ticket::create([
-                    'order_id'       => $order->id,
+                    'order_id' => $order->id,
                     'ticket_type_id' => $type->id,
-                    'attendee_name'  => $name,
+                    'attendee_name' => $name,
                 ]);
             }
 

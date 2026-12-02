@@ -3,7 +3,7 @@
     <p class="mt-1 text-sm text-[#646B8A]">Selamat datang, {{ Auth::user()->name }}.</p>
 
     {{-- Stat cards --}}
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
         <div class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
             <p class="text-sm text-[#646B8A]">Event Aktif (Published)</p>
             <p class="mt-1 text-3xl font-bold text-[#23238E]">{{ $eventAktif }}</p>
@@ -16,11 +16,6 @@
             <p class="text-sm text-[#646B8A]">Total Pendapatan</p>
             <p class="mt-1 text-2xl font-bold text-[#23238E]">Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</p>
         </div>
-        <a href="{{ route('organizer.orders.index', ['status' => 'waiting_verification']) }}"
-           class="rounded-2xl border border-[#FCE2C1] bg-[#FCE2C1]/50 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C84D8] hover:shadow-md hover:border-[#F5A4E3]">
-            <p class="text-sm text-[#9A4D00]">Menunggu Verifikasi</p>
-            <p class="mt-1 text-3xl font-bold text-[#9A4D00]">{{ $menungguVerifikasi }}</p>
-        </a>
     </div>
 
     {{-- Daftar konser --}}

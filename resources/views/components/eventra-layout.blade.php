@@ -12,17 +12,18 @@
 <body class="min-h-screen bg-[#F6F8FC] text-[#18184A] antialiased selection:bg-[#23238E] selection:text-white">
     <header x-data="{ mobileOpen: false }" class="sticky top-0 z-30 border-b border-[#E2E7F5] bg-white/95 backdrop-blur print:hidden">
         <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            {{-- Brand Logo & Slogan --}}
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5 transition-transform hover:scale-[1.02]">
-                <x-application-logo class="h-12 w-auto" style="height: 4rem; width: auto;" />
-                <span class="hidden border-l border-[#E2E7F5] pl-2.5 text-xs font-semibold tracking-tight text-[#646B8A] sm:inline-block">
-                    Amankan Tiketmu, <span class="text-[#23238E]">Rasakan Panggungnya.</span>
-                </span>
-            </a>
+            {{-- Brand Logo & Slogan (Left) --}}
+            <div class="flex flex-1 items-center">
+                <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5 transition-transform hover:scale-[1.02]">
+                    <x-application-logo class="h-12 w-auto" style="height: 4rem; width: auto;" />
+                    <span class="hidden border-l border-[#E2E7F5] pl-2.5 text-xs font-semibold tracking-tight text-[#646B8A] sm:inline-block">
+                        Amankan Tiketmu, <span class="text-[#23238E]">Rasakan Panggungnya.</span>
+                    </span>
+                </a>
+            </div>
 
-            {{-- Right Navigation & Actions (Desktop) --}}
-            <div class="hidden items-center gap-3 md:flex">
-                {{-- 3 Menu Utama --}}
+            {{-- 3 Menu Utama (Center, Desktop) --}}
+            <div class="hidden shrink-0 items-center justify-center md:flex">
                 <div class="flex items-center gap-1 rounded-full border border-[#E2E7F5] bg-[#F6F8FC] p-1">
                     <a href="{{ route('home') }}"
                        class="rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-150 {{ request()->routeIs('home') ? 'bg-[#23238E] text-white shadow-sm' : 'text-[#646B8A] hover:bg-white hover:text-[#23238E]' }}">
@@ -37,6 +38,10 @@
                         Tentang
                     </a>
                 </div>
+            </div>
+
+            {{-- Right Actions (Desktop) --}}
+            <div class="hidden flex-1 items-center justify-end gap-3 md:flex">
 
                 @auth
                     @hasanyrole('admin|organizer|scanner')

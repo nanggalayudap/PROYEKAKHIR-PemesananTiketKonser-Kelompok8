@@ -3,7 +3,6 @@
 use App\Http\Controllers\Organizer\CheckInController as OrganizerCheckInController;
 use App\Http\Controllers\Organizer\ConcertController as OrganizerConcertController;
 use App\Http\Controllers\Organizer\DashboardController as OrganizerDashboardController;
-use App\Http\Controllers\Organizer\OrderVerificationController as OrganizerOrderVerificationController;
 use App\Http\Controllers\Organizer\ScannerController as OrganizerScannerController;
 use App\Http\Controllers\Organizer\TicketTypeController as OrganizerTicketTypeController;
 use Illuminate\Support\Facades\Route;
@@ -30,15 +29,6 @@ Route::middleware(['auth', 'role:organizer', 'can:access-organizer'])
         Route::delete('/concerts/{concert}/ticket-types/{ticketType}', [OrganizerTicketTypeController::class, 'destroy'])
             ->middleware('can:manageTicketTypes,concert')
             ->name('ticket-types.destroy');
-
-        // Verifikasi Bukti Pembayaran
-        Route::get('/orders', [OrganizerOrderVerificationController::class, 'index'])->name('orders.index');
-        Route::get('/orders/{order}', [OrganizerOrderVerificationController::class, 'show'])
-            ->middleware('can:view,order')
-            ->name('orders.show');
-        Route::patch('/orders/{order}/verify', [OrganizerOrderVerificationController::class, 'verify'])
-            ->middleware('can:verify,order')
-            ->name('orders.verify');
 
         // Validasi Check-In Gate
         Route::get('/check-in', [OrganizerCheckInController::class, 'index'])->name('checkin.index');

@@ -52,7 +52,7 @@
                 <div class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#F5A4E3]/30 text-sm font-bold text-[#23238E]">2</div>
                 <h3 class="mt-3.5 font-semibold text-[#18184A]">Kendali Event Organizer</h3>
                 <p class="mt-1.5 text-sm leading-relaxed text-[#646B8A]">
-                    EO leluasa mengatur kategori tiket, kuota, dan memverifikasi bukti pembayaran langsung dari dashboard.
+                    EO leluasa mengatur kategori tiket, kuota, dan memantau transaksi tiket otomatis langsung dari dashboard.
                 </p>
             </div>
 
