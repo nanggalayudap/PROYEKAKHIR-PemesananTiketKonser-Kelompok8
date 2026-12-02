@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -62,5 +63,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('scanner-validate', function (Request $request) {
             return Limit::perMinute(60)->by(($request->user()?->id ?? 'guest') . '|' . $request->ip());
         });
+
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }
