@@ -12,6 +12,7 @@ class Concert extends Model
         'user_id',
         'title',
         'slug',
+        'genre',
         'banner',
         'lineup',
         'description',
@@ -19,6 +20,7 @@ class Concert extends Model
         'city',
         'event_date',
         'status',
+        'rejection_reason',
     ];
 
     protected function casts(): array
@@ -29,6 +31,11 @@ class Concert extends Model
     }
 
     public function organizer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
