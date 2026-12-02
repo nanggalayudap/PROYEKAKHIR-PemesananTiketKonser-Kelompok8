@@ -20,20 +20,13 @@
             }
         }"
     >
-        {{-- Breadcrumb & Back to Payment --}}
+        {{-- Breadcrumb --}}
         <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
             <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[#646B8A]">
                 <a href="{{ route('home') }}" class="font-medium text-[#3C84D8] hover:text-[#23238E] hover:underline">Beranda</a>
                 <span aria-hidden="true">&rsaquo;</span>
                 <span class="font-medium text-[#18184A]">Kebijakan Privasi &amp; Pemrosesan Data</span>
             </nav>
-
-            @if (request()->filled('order'))
-                <a href="{{ route('orders.payment', request('order')) }}"
-                   class="inline-flex items-center rounded-xl bg-[#23238E] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#3C84D8]">
-                    Kembali ke Pembayaran
-                </a>
-            @endif
         </div>
 
         {{-- Page Title --}}
@@ -41,9 +34,6 @@
             <h1 class="text-3xl font-bold tracking-tight text-[#23238E] sm:text-4xl">
                 Kebijakan Privasi &amp; Pemrosesan Data
             </h1>
-            <p class="mt-2 text-xs font-medium text-[#646B8A]">
-                Terakhir diperbarui: 02 Desember 2026 &bull; EVENTRA
-            </p>
         </header>
 
         @php
@@ -113,8 +103,8 @@
                     </p>
                     <ul class="list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#646B8A] sm:text-base">
                         <li><strong class="text-[#18184A]">Data Identitas &amp; Akun:</strong> Nama lengkap, <em>username</em>, alamat email, nomor telepon/WhatsApp, serta kata sandi terenkripsi saat mendaftar sebagai <em>Customer</em>, <em>Event Organizer</em>, maupun petugas operasional acara.</li>
-                        <li><strong class="text-[#18184A]">Data Verifikasi Identitas Diri:</strong> Foto atau pindaian kartu identitas resmi (KTP, SIM, Paspor, atau Kartu Pelajar/Mahasiswa) yang diunggah saat proses verifikasi pembayaran.</li>
-                        <li><strong class="text-[#18184A]">Data Transaksi &amp; Pembayaran:</strong> Rincian konser yang dipesan, kategori dan jumlah tiket, kode pesanan unik, waktu pembuatan transaksi, status pembayaran, metode pembayaran (termasuk melalui Midtrans), serta bukti pembayaran yang diunggah.</li>
+                        <li><strong class="text-[#18184A]">Data Verifikasi Identitas Diri:</strong> Informasi identitas pemegang tiket (nama lengkap, alamat email, dan nomor kontak) yang didaftarkan pada pesanan untuk penerbitan E-Ticket.</li>
+                        <li><strong class="text-[#18184A]">Data Transaksi &amp; Pembayaran:</strong> Rincian konser yang dipesan, kategori dan jumlah tiket, kode pesanan unik, waktu pembuatan transaksi, status pembayaran, serta metode pembayaran yang diproses secara otomatis melalui penyedia gerbang pembayaran resmi (Midtrans).</li>
                         <li><strong class="text-[#18184A]">Data E-Ticket &amp; Kehadiran (<em>Check-In</em>):</strong> Kode tiket unik (<code class="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-[#23238E]">ticket_code</code>), informasi QR Code E-Ticket yang dihasilkan secara dinamis, serta catatan waktu dan status pemindaian di pintu masuk acara.</li>
                         <li><strong class="text-[#18184A]">Data Teknis Dasar:</strong> Informasi sesi masuk (<em>login session</em>) dan log aktivitas sistem untuk menjaga keamanan akses berbasis peran (<em>Role-Based Access Control</em>).</li>
                     </ul>
@@ -137,11 +127,11 @@
 
                 {{-- Poin 3 --}}
                 <section id="poin-3" data-privacy-section class="scroll-mt-24 space-y-4 border-t border-[#E2E7F5] pt-8">
-                    <h2 class="text-xl font-bold text-[#18184A]">3. Batas Waktu Pembayaran (1 Jam) &amp; Penghapusan Riwayat</h2>
+                    <h2 class="text-xl font-bold text-[#18184A]">3. Batas Waktu Pembayaran (15 Menit) &amp; Penghapusan Riwayat</h2>
                     <ul class="list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#646B8A] sm:text-base">
-                        <li><strong class="text-[#18184A]">Batas Waktu Pembayaran 1 Jam (60 Menit):</strong> Setiap pesanan tiket memiliki batas waktu penyelesaian pembayaran selama <strong>1 jam (60 menit)</strong> sejak transaksi dibuat.</li>
-                        <li><strong class="text-[#18184A]">Status Kedaluwarsa (<em>Expired</em>) &amp; Pengembalian Kuota:</strong> Jika melewati batas waktu 1 jam tanpa pembayaran terkonfirmasi, pesanan otomatis berstatus <em>expired</em> dan kuota tiket dikembalikan ke katalog acara.</li>
-                        <li><strong class="text-[#18184A]">Hak Penghapusan Riwayat Kedaluwarsa:</strong> Anda dapat menghapus riwayat pesanan berstatus <em>expired</em> secara mandiri melalui halaman <strong>Riwayat Pesanan</strong>, termasuk pembersihan berkas unggahan terkait transaksi tersebut.</li>
+                        <li><strong class="text-[#18184A]">Batas Waktu Pembayaran 15 Menit:</strong> Setiap pesanan tiket memiliki batas waktu penyelesaian pembayaran selama <strong>15 menit</strong> sejak transaksi dibuat.</li>
+                        <li><strong class="text-[#18184A]">Status Kedaluwarsa (<em>Expired</em>) &amp; Pengembalian Kuota:</strong> Jika melewati batas waktu 15 menit tanpa pembayaran terkonfirmasi melalui Midtrans, pesanan otomatis berstatus <em>expired</em> dan kuota tiket dikembalikan ke katalog acara.</li>
+                        <li><strong class="text-[#18184A]">Hak Penghapusan Riwayat Kedaluwarsa:</strong> Anda dapat menghapus riwayat pesanan berstatus <em>expired</em> secara mandiri melalui halaman <strong>Riwayat Pesanan</strong>.</li>
                         <li><strong class="text-[#18184A]">Pembatasan Transaksi Aktif:</strong> Pesanan yang masih dalam masa tunggu pembayaran aktif maupun yang telah berstatus lunas (<em>paid</em>) dikunci agar tidak dapat dihapus demi keperluan audit dan validasi di lokasi acara.</li>
                     </ul>
                 </section>
@@ -150,8 +140,8 @@
                 <section id="poin-4" data-privacy-section class="scroll-mt-24 space-y-4 border-t border-[#E2E7F5] pt-8">
                     <h2 class="text-xl font-bold text-[#18184A]">4. Berbagi Data dengan Pihak Terkait</h2>
                     <ul class="list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#646B8A] sm:text-base">
-                        <li><strong class="text-[#18184A]">Event Organizer &amp; Petugas Gerbang (<em>Scanner</em>):</strong> Data pemesanan dan foto identitas hanya dapat diakses oleh <em>Event Organizer</em> penyelenggara konser terkait untuk verifikasi pembayaran, sedangkan petugas <em>Scanner</em> hanya menerima data validasi kode tiket saat <em>check-in</em>.</li>
-                        <li><strong class="text-[#18184A]">Penyedia Layanan Pembayaran:</strong> Apabila transaksi diproses melalui gerbang pembayaran mitra (seperti Midtrans), data tagihan yang relevan diteruskan secara aman untuk penyelesaian transaksi.</li>
+                        <li><strong class="text-[#18184A]">Event Organizer &amp; Petugas Gerbang (<em>Scanner</em>):</strong> Data pemesanan dan daftar pemegang tiket hanya dapat diakses oleh <em>Event Organizer</em> penyelenggara konser terkait untuk manajemen acara, sedangkan petugas <em>Scanner</em> hanya menerima data validasi kode tiket saat <em>check-in</em>.</li>
+                        <li><strong class="text-[#18184A]">Penyedia Layanan Pembayaran:</strong> Seluruh transaksi diproses secara otomatis melalui gerbang pembayaran mitra resmi (Midtrans), dan data tagihan yang relevan diteruskan secara aman untuk penyelesaian transaksi.</li>
                         <li><strong class="text-[#18184A]">Tanpa Penjualan Data:</strong> EVENTRA tidak menjual, menyewakan, atau memperdagangkan data pribadi Anda kepada pihak ketiga mana pun.</li>
                     </ul>
                 </section>
@@ -161,7 +151,7 @@
                     <h2 class="text-xl font-bold text-[#18184A]">5. Penyimpanan &amp; Keamanan Data</h2>
                     <ul class="list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[#646B8A] sm:text-base">
                         <li><strong class="text-[#18184A]">Enkripsi &amp; Kontrol Akses:</strong> Kata sandi disimpan menggunakan <em>hashing</em> satu arah yang aman, dan seluruh rute transaksi maupun manajemen dilindungi kontrol akses berbasis peran.</li>
-                        <li><strong class="text-[#18184A]">Penyimpanan Berkas Terkendali:</strong> Bukti pembayaran dan foto kartu identitas disimpan pada direktori penyimpanan terpisah dan hanya ditampilkan kepada pihak yang berwenang.</li>
+                        <li><strong class="text-[#18184A]">Verifikasi Otomatis Terenkripsi:</strong> Notifikasi pembayaran dari Midtrans diverifikasi menggunakan tanda tangan kriptografi SHA-512 serta pengecekan nominal tagihan di sisi server.</li>
                         <li><strong class="text-[#18184A]">QR Code Tanpa Penyimpanan Lokal:</strong> QR Code E-Ticket dihasilkan secara dinamis dari kode unik tiket tanpa menyimpan berkas gambar QR secara permanen di server.</li>
                     </ul>
                 </section>

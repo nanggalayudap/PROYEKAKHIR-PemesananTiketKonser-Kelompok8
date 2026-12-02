@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title . ' — ' : '' }}Admin · Eventra</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>[x-cloak]{display:none!important}</style>
+    <style>[x-cloak]{display:none!important}@media(min-width:1024px){.sidebar-sticky{position:sticky;top:4rem;height:calc(100vh - 4rem);overflow-y:auto}}</style>
 </head>
 <body class="min-h-screen bg-[#F6F8FC] text-[#18184A] antialiased selection:bg-[#23238E] selection:text-white">
 
@@ -58,7 +58,7 @@
 
         {{-- Sidebar --}}
         <aside :class="open ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed inset-y-0 top-16 z-20 flex w-64 flex-col border-r border-[#E2E7F5] bg-white pt-5 pb-6 transition-transform duration-200 ease-in-out lg:static lg:translate-x-0">
+               class="sidebar-sticky fixed inset-y-0 top-16 z-20 flex w-64 shrink-0 flex-col border-r border-[#E2E7F5] bg-white pt-5 pb-6 transition-transform duration-200 ease-in-out lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:translate-x-0 lg:overflow-y-auto">
             <p class="px-5 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#646B8A]">Menu Admin</p>
             <nav class="flex-1 space-y-1 px-3">
                 <a href="{{ route('admin.dashboard') }}"

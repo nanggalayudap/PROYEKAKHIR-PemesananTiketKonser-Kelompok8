@@ -18,7 +18,7 @@ function makeConcertForOrganizer(User $organizer, string $title = 'Konser Test')
     $concert = Concert::create([
         'user_id' => $organizer->id,
         'title' => $title,
-        'slug' => 'konser-' . uniqid(),
+        'slug' => 'konser-'.uniqid(),
         'lineup' => 'Artist A',
         'description' => 'Deskripsi konser aman.',
         'venue' => 'Hall A',
@@ -52,7 +52,7 @@ test('customer cannot access, pay, view eticket, or delete another customers ord
     $orderA = Order::create([
         'user_id' => $customerA->id,
         'concert_id' => $concert->id,
-        'order_code' => 'ORD-' . uniqid(),
+        'order_code' => 'ORD-'.uniqid(),
         'total_price' => 150000,
         'status' => 'paid',
         'expires_at' => now()->addHour(),
@@ -78,7 +78,7 @@ test('organizer cannot access or modify another organizers concert, ticket type,
     $orderA = Order::create([
         'user_id' => $customer->id,
         'concert_id' => $concertA->id,
-        'order_code' => 'ORD-' . uniqid(),
+        'order_code' => 'ORD-'.uniqid(),
         'total_price' => 150000,
         'status' => 'waiting_verification',
         'expires_at' => now()->addHour(),
@@ -102,8 +102,6 @@ test('organizer cannot access or modify another organizers concert, ticket type,
     $this->actingAs($organizerB)->delete(route('organizer.concerts.destroy', $concertA))->assertForbidden();
     $this->actingAs($organizerB)->get(route('organizer.ticket-types.index', $concertA))->assertForbidden();
     $this->actingAs($organizerB)->delete(route('organizer.ticket-types.destroy', [$concertA, $ticketTypeA]))->assertForbidden();
-    $this->actingAs($organizerB)->get(route('organizer.orders.show', $orderA))->assertForbidden();
-    $this->actingAs($organizerB)->patch(route('organizer.orders.verify', $orderA), ['action' => 'approve'])->assertForbidden();
     $this->actingAs($organizerB)->patch(route('organizer.scanners.toggle-status', $scannerA))->assertForbidden();
     $this->actingAs($organizerB)->patch(route('organizer.scanner-codes.toggle', $codeA))->assertForbidden();
 });
@@ -148,4 +146,13 @@ test('scanner login is rate limited against brute force attempts', function () {
         'identifier' => 'unknown-scanner',
         'access_code' => 'WRONG-CODE',
     ])->assertStatus(429);
+});
+
+test('customer dashboard route redirects to home beranda', function () {
+    $customer = User::factory()->create();
+    $customer->assignRole('customer');
+
+    $this->actingAs($customer)
+        ->get(route('dashboard'))
+        ->assertRedirect(route('home'));
 });

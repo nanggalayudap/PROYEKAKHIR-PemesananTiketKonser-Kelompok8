@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Services\MidtransService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -28,18 +30,20 @@ class OrderController extends Controller
         return view('customer.orders', compact('orders'));
     }
 
-    public function show(Order $order)
+    public function show(Order $order, MidtransService $midtrans)
     {
         Gate::authorize('view', $order);
+        $midtrans->syncOrderStatus($order);
         $order->expireIfPastDue();
         $order->load(['concert', 'tickets.ticketType']);
 
         return view('customer.order-show', compact('order'));
     }
 
-    public function payment(Order $order)
+    public function payment(Order $order, MidtransService $midtrans)
     {
         Gate::authorize('pay', $order);
+        $midtrans->syncOrderStatus($order);
         $order->expireIfPastDue();
 
         if ($order->effectiveStatus() !== 'pending') {
@@ -51,41 +55,86 @@ class OrderController extends Controller
         return view('customer.payment', compact('order'));
     }
 
-    public function uploadProof(Request $request, Order $order)
+    public function snapToken(Request $request, Order $order, MidtransService $midtrans): JsonResponse
     {
         Gate::authorize('pay', $order);
         $order->expireIfPastDue();
 
         if ($order->effectiveStatus() !== 'pending') {
-            return redirect()->route('orders.show', $order)
-                ->with('error', 'Pesanan ini tidak lagi menunggu pembayaran.');
+            return response()->json([
+                'message' => 'Pesanan ini tidak lagi menunggu pembayaran atau sudah kedaluwarsa.',
+            ], 422);
         }
 
         $request->validate([
-            'payment_proof'  => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
-            'identity_card'  => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'identity_card' => [$order->identity_card ? 'nullable' : 'required', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
             'privacy_policy' => ['accepted'],
         ], [
-            'payment_proof.required'  => 'Pilih foto bukti pembayaran terlebih dahulu.',
-            'payment_proof.image'     => 'Bukti pembayaran harus berupa gambar.',
-            'payment_proof.max'       => 'Ukuran gambar bukti pembayaran maksimal 2 MB.',
-            'identity_card.required'  => 'Foto kartu identitas diri (KTP/SIM/Kartu Pelajar) wajib diunggah.',
-            'identity_card.image'     => 'Kartu identitas harus berupa gambar.',
-            'identity_card.max'       => 'Ukuran gambar identitas maksimal 2 MB.',
-            'privacy_policy.accepted' => 'Anda wajib menyetujui kebenaran data dan Kebijakan Privasi EVENTRA.',
+            'identity_card.required' => 'Foto kartu identitas diri (KTP/SIM/Kartu Pelajar) wajib diunggah sebelum membayar.',
+            'identity_card.image' => 'Kartu identitas harus berupa gambar.',
+            'identity_card.mimes' => 'Format kartu identitas harus JPG atau PNG.',
+            'identity_card.max' => 'Ukuran gambar identitas maksimal 2 MB.',
+            'privacy_policy.accepted' => 'Anda wajib menyetujui Kebijakan Privasi EVENTRA sebelum melanjutkan pembayaran.',
         ]);
 
-        $proofPath = $request->file('payment_proof')->store('payment-proofs', 'public');
-        $identityPath = $request->file('identity_card')->store('identities', 'public');
+        if ($request->hasFile('identity_card')) {
+            if ($order->identity_card) {
+                Storage::disk('public')->delete($order->identity_card);
+            }
 
-        $order->update([
-            'payment_proof' => $proofPath,
-            'identity_card' => $identityPath,
-            'status'        => 'waiting_verification',
+            $order->update([
+                'identity_card' => $request->file('identity_card')->store('identities', 'public'),
+            ]);
+        }
+
+        if ((string) config('services.midtrans.server_key') === '') {
+            return response()->json([
+                'message' => 'Konfigurasi sistem pembayaran belum tersedia.',
+            ], 500);
+        }
+
+        try {
+            $result = $midtrans->createSnapToken($order);
+        } catch (\Throwable) {
+            return response()->json([
+                'message' => 'Gagal memulai sesi pembayaran. Silakan coba lagi.',
+            ], 502);
+        }
+
+        return response()->json($result);
+    }
+
+    public function checkStatus(Request $request, Order $order, MidtransService $midtrans): JsonResponse
+    {
+        Gate::authorize('pay', $order);
+
+        $validated = $request->validate([
+            'snap_result' => ['nullable', 'array'],
+            'snap_result.order_id' => ['nullable', 'string', 'max:100'],
+            'snap_result.transaction_status' => ['nullable', 'string', 'max:50'],
+            'snap_result.status_code' => ['nullable', 'string', 'max:10'],
+            'snap_result.gross_amount' => ['nullable', 'string', 'max:30'],
+            'snap_result.fraud_status' => ['nullable', 'string', 'max:30'],
+            'snap_result.payment_type' => ['nullable', 'string', 'max:50'],
         ]);
 
-        return redirect()->route('orders.show', $order)
-            ->with('success', 'Bukti pembayaran terkirim. Menunggu verifikasi penyelenggara.');
+        $midtrans->syncOrderStatus($order);
+
+        if ($order->status === 'pending' && ! empty($validated['snap_result'])) {
+            $midtrans->syncFromSnapCallback($order, $validated['snap_result']);
+        }
+
+        $order->expireIfPastDue();
+
+        $status = $order->effectiveStatus();
+
+        return response()->json([
+            'status' => $status,
+            'paid' => $status === 'paid',
+            'redirect_url' => $status === 'paid'
+                ? route('orders.eticket', $order)
+                : route('orders.show', $order),
+        ]);
     }
 
     public function eticket(Order $order)

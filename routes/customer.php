@@ -31,11 +31,13 @@ Route::middleware(['auth', 'role:customer', 'can:access-customer'])->group(funct
     Route::get('/orders/{order}/payment', [OrderController::class, 'payment'])
         ->middleware('can:pay,order')
         ->name('orders.payment');
-    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])
+    Route::post('/orders/{order}/snap-token', [OrderController::class, 'snapToken'])
         ->middleware('can:pay,order')
-        ->name('orders.proof');
+        ->name('orders.snap-token');
+    Route::post('/orders/{order}/check-status', [OrderController::class, 'checkStatus'])
+        ->middleware('can:pay,order')
+        ->name('orders.check-status');
     Route::get('/orders/{order}/eticket', [OrderController::class, 'eticket'])
         ->middleware('can:viewEticket,order')
         ->name('orders.eticket');
 });
-

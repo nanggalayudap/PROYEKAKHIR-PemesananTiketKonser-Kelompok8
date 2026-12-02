@@ -15,7 +15,7 @@
         </a>
         <a href="{{ route('orders.index') }}" class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C84D8] hover:shadow-md">
             <p class="text-3xl font-bold text-[#9A4D00]">{{ $stats['pending'] }}</p>
-            <p class="text-sm text-[#646B8A]">Menunggu pembayaran (1 jam)</p>
+            <p class="text-sm text-[#646B8A]">Menunggu pembayaran (15 menit)</p>
         </a>
         <a href="{{ route('orders.index') }}" class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C84D8] hover:shadow-md">
             <p class="text-3xl font-bold text-[#23238E]">{{ $stats['waiting'] }}</p>
@@ -23,7 +23,7 @@
         </a>
     </div>
 
-    {{-- Tagihan Pending (1 Jam) --}}
+    {{-- Tagihan Pending (15 Menit) --}}
     @if ($pendingOrders->isNotEmpty())
         <section class="mt-8 space-y-3">
             @foreach ($pendingOrders as $pending)
