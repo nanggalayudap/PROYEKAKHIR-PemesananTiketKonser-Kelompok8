@@ -14,16 +14,28 @@ Route::get('/concerts/{concert:slug}', [CatalogController::class, 'show'])->name
 Route::view('/tentang-kami', 'customer.about')->name('about');
 Route::view('/kebijakan-privasi', 'customer.privacy-policy')->name('privacy');
 
-Route::middleware(['auth', 'role:customer'])->group(function () {
+Route::middleware(['auth', 'role:customer', 'can:access-customer'])->group(function () {
     Route::get('/customer/dashboard', [DashboardController::class, 'index'])->name('customer.dashboard');
-    Route::post('/concerts/{concert:slug}/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('/concerts/{concert:slug}/checkout', [CheckoutController::class, 'store'])
+        ->middleware('can:purchase-ticket')
+        ->name('checkout.store');
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::delete('/orders/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
-    Route::get('/orders/{order}/payment', [OrderController::class, 'payment'])->name('orders.payment');
-    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
-    Route::get('/orders/{order}/eticket', [OrderController::class, 'eticket'])->name('orders.eticket');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->middleware('can:view,order')
+        ->name('orders.show');
+    Route::delete('/orders/{order}', [OrderController::class, 'destroy'])
+        ->middleware('can:delete,order')
+        ->name('orders.destroy');
+    Route::get('/orders/{order}/payment', [OrderController::class, 'payment'])
+        ->middleware('can:pay,order')
+        ->name('orders.payment');
+    Route::post('/orders/{order}/proof', [OrderController::class, 'uploadProof'])
+        ->middleware('can:pay,order')
+        ->name('orders.proof');
+    Route::get('/orders/{order}/eticket', [OrderController::class, 'eticket'])
+        ->middleware('can:viewEticket,order')
+        ->name('orders.eticket');
 });
 

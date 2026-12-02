@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ScanController extends Controller
@@ -78,7 +79,7 @@ class ScanController extends Controller
             $concert = $ticket->order?->concert;
             $ticketData = $this->formatTicket($ticket);
 
-            if (! $concert || $concert->user_id !== $scanner->organizer_id) {
+            if (Gate::forUser($scanner)->denies('checkIn', $ticket)) {
                 $message = 'Tiket ini bukan milik event yang menjadi tanggung jawab Event Organizer Anda.';
                 $this->logScan($scanner->organizer_id, $scanner->id, $concert?->id, $ticket->id, $ticketCode, 'wrong_event', $message);
 

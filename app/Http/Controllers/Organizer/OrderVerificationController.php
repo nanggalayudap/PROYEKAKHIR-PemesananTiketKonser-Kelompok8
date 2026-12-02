@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class OrderVerificationController extends Controller
@@ -26,7 +27,7 @@ class OrderVerificationController extends Controller
 
     public function show(Order $order): View
     {
-        abort_if($order->concert->user_id !== Auth::id(), 403);
+        Gate::authorize('view', $order);
         $order->load(['user', 'concert', 'tickets.ticketType']);
 
         return view('organizer.orders.show', compact('order'));
@@ -34,7 +35,7 @@ class OrderVerificationController extends Controller
 
     public function verify(Request $request, Order $order): RedirectResponse
     {
-        abort_if($order->concert->user_id !== Auth::id(), 403);
+        Gate::authorize('verify', $order);
 
         $validated = $request->validate([
             'action' => ['required', 'in:approve,reject'],

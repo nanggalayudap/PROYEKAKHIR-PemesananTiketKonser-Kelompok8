@@ -14,12 +14,16 @@
         <div class="mt-6 rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm text-sm">
             @if ($status === 'pending')
                 <p>Pesanan menunggu pembayaran sampai {{ $order->expires_at->format('d M Y, H:i') }}.</p>
-                <a href="{{ route('orders.payment', $order) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Bayar sekarang</a>
+                @can('pay', $order)
+                    <a href="{{ route('orders.payment', $order) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Bayar sekarang</a>
+                @endcan
             @elseif ($status === 'waiting_verification')
                 <p>Bukti pembayaran sudah diterima. Penyelenggara sedang memeriksanya.</p>
             @elseif ($status === 'paid')
                 <p>Pembayaran disetujui. E-ticket sudah terbit.</p>
-                <a href="{{ route('orders.eticket', $order) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Lihat dan unduh E-Ticket</a>
+                @can('viewEticket', $order)
+                    <a href="{{ route('orders.eticket', $order) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Lihat dan unduh E-Ticket</a>
+                @endcan
             @elseif ($status === 'rejected')
                 <p>Pembayaran ditolak oleh penyelenggara dan kuota tiket dikembalikan. Jika masih ingin membeli, silakan buat pesanan baru.</p>
                 <a href="{{ route('concerts.show', $order->concert) }}" class="mt-3 inline-block rounded bg-[#23238E] px-4 py-2 font-medium text-white hover:bg-[#3C84D8]">Buat pesanan baru</a>
@@ -27,13 +31,15 @@
                 <p>Batas waktu pembayaran 1 jam (60 menit) telah habis, pesanan dibatalkan dan kuota dikembalikan.</p>
                 <div class="mt-3 flex flex-wrap items-center gap-3">
                     <a href="{{ route('concerts.show', $order->concert) }}" class="inline-block rounded-xl bg-[#23238E] px-4 py-2 font-semibold text-white transition hover:bg-[#3C84D8]">Buat pesanan baru</a>
-                    <form method="POST" action="{{ route('orders.destroy', $order) }}" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="rounded-xl bg-[#FFE4E6] px-4 py-2 font-bold text-[#BE123C] transition hover:bg-[#BE123C] hover:text-white">
-                            Hapus Riwayat
-                        </button>
-                    </form>
+                    @can('delete', $order)
+                        <form method="POST" action="{{ route('orders.destroy', $order) }}" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="rounded-xl bg-[#FFE4E6] px-4 py-2 font-bold text-[#BE123C] transition hover:bg-[#BE123C] hover:text-white">
+                                Hapus Riwayat
+                            </button>
+                        </form>
+                    @endcan
                 </div>
             @endif
         </div>

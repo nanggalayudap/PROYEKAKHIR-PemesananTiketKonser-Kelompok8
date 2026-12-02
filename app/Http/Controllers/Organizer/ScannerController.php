@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -111,7 +112,7 @@ class ScannerController extends Controller
 
     public function update(Request $request, User $scanner): RedirectResponse
     {
-        $this->authorizeScanner($scanner);
+        Gate::authorize('manageScanner', $scanner);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -128,7 +129,7 @@ class ScannerController extends Controller
 
     public function toggleStatus(User $scanner): RedirectResponse
     {
-        $this->authorizeScanner($scanner);
+        Gate::authorize('manageScanner', $scanner);
 
         $scanner->update(['is_active' => ! $scanner->is_active]);
         $statusLabel = $scanner->is_active ? 'diaktifkan' : 'dinonaktifkan';
@@ -139,7 +140,7 @@ class ScannerController extends Controller
 
     public function destroy(User $scanner): RedirectResponse
     {
-        $this->authorizeScanner($scanner);
+        Gate::authorize('manageScanner', $scanner);
 
         $name = $scanner->name;
         $scanner->delete();
@@ -161,7 +162,7 @@ class ScannerController extends Controller
 
         if (! empty($validated['scanner_id'])) {
             $scanner = User::findOrFail($validated['scanner_id']);
-            $this->authorizeScanner($scanner);
+            Gate::authorize('manageScanner', $scanner);
         }
 
         $codeValue = ! empty($validated['code'])
@@ -183,7 +184,7 @@ class ScannerController extends Controller
 
     public function toggleCode(ScannerAccessCode $accessCode): RedirectResponse
     {
-        abort_if($accessCode->organizer_id !== Auth::id(), 403);
+        Gate::authorize('manage', $accessCode);
 
         $accessCode->update(['is_active' => ! $accessCode->is_active]);
         $statusLabel = $accessCode->is_active ? 'diaktifkan' : 'dinonaktifkan';
@@ -194,21 +195,13 @@ class ScannerController extends Controller
 
     public function destroyCode(ScannerAccessCode $accessCode): RedirectResponse
     {
-        abort_if($accessCode->organizer_id !== Auth::id(), 403);
+        Gate::authorize('manage', $accessCode);
 
         $code = $accessCode->code;
         $accessCode->delete();
 
         return redirect()->route('organizer.scanners.index')
             ->with('success', "Kode akses '{$code}' berhasil dihapus.");
-    }
-
-    private function authorizeScanner(User $scanner): void
-    {
-        abort_if(
-            $scanner->organizer_id !== Auth::id() || ! $scanner->hasRole('scanner'),
-            403
-        );
     }
 
     private function generateUniqueAccessCode(): string

@@ -7,14 +7,14 @@ use App\Models\Concert;
 use App\Models\TicketType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class TicketTypeController extends Controller
 {
     public function index(Concert $concert): View
     {
-        abort_if($concert->user_id !== Auth::id(), 403);
+        Gate::authorize('manageTicketTypes', $concert);
         $concert->load('ticketTypes');
 
         return view('organizer.ticket-types.index', compact('concert'));
@@ -22,7 +22,7 @@ class TicketTypeController extends Controller
 
     public function store(Request $request, Concert $concert): RedirectResponse
     {
-        abort_if($concert->user_id !== Auth::id(), 403);
+        Gate::authorize('manageTicketTypes', $concert);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -39,7 +39,8 @@ class TicketTypeController extends Controller
 
     public function update(Request $request, Concert $concert, TicketType $ticketType): RedirectResponse
     {
-        abort_if($concert->user_id !== Auth::id() || $ticketType->concert_id !== $concert->id, 403);
+        Gate::authorize('manageTicketTypes', $concert);
+        abort_if($ticketType->concert_id !== $concert->id, 403);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -56,7 +57,8 @@ class TicketTypeController extends Controller
 
     public function destroy(Concert $concert, TicketType $ticketType): RedirectResponse
     {
-        abort_if($concert->user_id !== Auth::id() || $ticketType->concert_id !== $concert->id, 403);
+        Gate::authorize('manageTicketTypes', $concert);
+        abort_if($ticketType->concert_id !== $concert->id, 403);
 
         if ($ticketType->tickets()->exists()) {
             return redirect()->route('organizer.ticket-types.index', $concert)

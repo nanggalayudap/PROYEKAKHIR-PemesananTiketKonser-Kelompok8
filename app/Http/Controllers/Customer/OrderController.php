@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class OrderController extends Controller
@@ -29,7 +30,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $this->ownOrFail($order);
+        Gate::authorize('view', $order);
         $order->expireIfPastDue();
         $order->load(['concert', 'tickets.ticketType']);
 
@@ -38,7 +39,7 @@ class OrderController extends Controller
 
     public function payment(Order $order)
     {
-        $this->ownOrFail($order);
+        Gate::authorize('pay', $order);
         $order->expireIfPastDue();
 
         if ($order->effectiveStatus() !== 'pending') {
@@ -52,7 +53,7 @@ class OrderController extends Controller
 
     public function uploadProof(Request $request, Order $order)
     {
-        $this->ownOrFail($order);
+        Gate::authorize('pay', $order);
         $order->expireIfPastDue();
 
         if ($order->effectiveStatus() !== 'pending') {
@@ -89,8 +90,7 @@ class OrderController extends Controller
 
     public function eticket(Order $order)
     {
-        $this->ownOrFail($order);
-        abort_unless($order->status === 'paid', 403, 'E-ticket baru tersedia setelah pembayaran disetujui.');
+        Gate::authorize('viewEticket', $order);
 
         $order->load(['concert', 'tickets.ticketType']);
 
@@ -99,7 +99,7 @@ class OrderController extends Controller
 
     public function destroy(Order $order): RedirectResponse
     {
-        $this->ownOrFail($order);
+        Gate::authorize('delete', $order);
         $order->expireIfPastDue();
 
         abort_unless(
@@ -119,10 +119,5 @@ class OrderController extends Controller
 
         return redirect()->route('orders.index')
             ->with('success', 'Riwayat pesanan kedaluwarsa berhasil dihapus.');
-    }
-
-    private function ownOrFail(Order $order): void
-    {
-        abort_unless($order->user_id === auth()->id(), 403);
     }
 }

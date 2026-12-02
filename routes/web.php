@@ -27,7 +27,7 @@ Route::get('/dashboard', function () {
 
 //admin
 
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'role:admin', 'can:access-admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

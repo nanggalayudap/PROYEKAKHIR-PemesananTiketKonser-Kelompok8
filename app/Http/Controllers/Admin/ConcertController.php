@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Concert;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ConcertController extends Controller
@@ -30,6 +31,7 @@ class ConcertController extends Controller
 
     public function show(Concert $concert): View
     {
+        Gate::authorize('view', $concert);
         $concert->load(['user', 'ticketTypes']);
 
         return view('admin.concerts.show', compact('concert'));
@@ -37,6 +39,7 @@ class ConcertController extends Controller
 
     public function updateStatus(Request $request, Concert $concert): RedirectResponse
     {
+        Gate::authorize('moderate', $concert);
         $validated = $request->validate([
             'status' => ['required', 'in:draft,published,rejected,closed'],
             'rejection_reason' => ['nullable', 'string', 'max:1000', 'required_if:status,rejected'],

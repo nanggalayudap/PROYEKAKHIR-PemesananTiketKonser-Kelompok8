@@ -7,6 +7,7 @@ use App\Models\Concert;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -66,7 +67,7 @@ class ConcertController extends Controller
 
     public function show(Concert $concert): View
     {
-        abort_if($concert->user_id !== Auth::id(), 403);
+        Gate::authorize('view', $concert);
         $concert->load('ticketTypes');
 
         return view('organizer.concerts.show', compact('concert'));
@@ -74,14 +75,14 @@ class ConcertController extends Controller
 
     public function edit(Concert $concert): View
     {
-        abort_if($concert->user_id !== Auth::id(), 403);
+        Gate::authorize('update', $concert);
 
         return view('organizer.concerts.edit', compact('concert'));
     }
 
     public function update(Request $request, Concert $concert): RedirectResponse
     {
-        abort_if($concert->user_id !== Auth::id(), 403);
+        Gate::authorize('update', $concert);
 
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -119,7 +120,7 @@ class ConcertController extends Controller
 
     public function destroy(Concert $concert): RedirectResponse
     {
-        abort_if($concert->user_id !== Auth::id(), 403);
+        Gate::authorize('delete', $concert);
 
         if ($concert->orders()->exists()) {
             return redirect()->route('organizer.concerts.index')

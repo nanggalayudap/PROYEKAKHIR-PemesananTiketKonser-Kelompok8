@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class CheckInController extends Controller
@@ -44,7 +45,7 @@ class CheckInController extends Controller
                 return ['type' => 'error', 'message' => "Kode tiket '{$kodeTiket}' tidak ditemukan."];
             }
 
-            if ($ticket->order->concert->user_id !== $organizerId) {
+            if (Gate::denies('checkIn', $ticket)) {
                 return ['type' => 'error', 'message' => 'Tiket ini bukan milik acara yang Anda selenggarakan.'];
             }
 
