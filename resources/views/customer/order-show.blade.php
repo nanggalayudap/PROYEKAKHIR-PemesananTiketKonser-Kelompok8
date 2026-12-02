@@ -24,7 +24,7 @@
                 <p>Pembayaran ditolak oleh penyelenggara dan kuota tiket dikembalikan. Jika masih ingin membeli, silakan buat pesanan baru.</p>
                 <a href="{{ route('concerts.show', $order->concert) }}" class="mt-3 inline-block rounded bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800">Buat pesanan baru</a>
             @else
-                <p>Batas waktu pembayaran 24 jam telah habis, pesanan dibatalkan dan kuota dikembalikan.</p>
+                <p>Batas waktu pembayaran 1 jam telah habis, pesanan dibatalkan dan kuota dikembalikan.</p>
                 <a href="{{ route('concerts.show', $order->concert) }}" class="mt-3 inline-block rounded bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800">Buat pesanan baru</a>
             @endif
         </div>
@@ -39,6 +39,10 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($order->identity_document)
+                <p class="mt-3 text-sm text-stone-600">Foto identitas sudah diunggah.
+                    <a href="{{ route('orders.identity', $order) }}" target="_blank" class="text-teal-700 underline">Lihat dokumen</a></p>
+            @endif
             <p class="mt-3 flex justify-between border-t border-stone-200 pt-3 text-sm font-semibold">
                 <span>Total</span><span>Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
             </p>

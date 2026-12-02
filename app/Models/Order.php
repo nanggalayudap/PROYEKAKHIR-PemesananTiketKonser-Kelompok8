@@ -8,12 +8,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    public const PAYMENT_WINDOW_MINUTES = 60;
+
     protected $fillable = [
         'user_id',
         'concert_id',
         'order_code',
         'total_price',
         'payment_proof',
+        'identity_type',
+        'identity_document',
+        'privacy_accepted_at',
         'status',
         'expires_at',
     ];
@@ -21,7 +26,8 @@ class Order extends Model
     protected function casts(): array
     {
         return [
-            'expires_at' => 'datetime',
+            'expires_at'          => 'datetime',
+            'privacy_accepted_at' => 'datetime',
         ];
     }
 

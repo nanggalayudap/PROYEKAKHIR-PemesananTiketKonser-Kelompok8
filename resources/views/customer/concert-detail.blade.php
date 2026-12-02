@@ -54,11 +54,14 @@
                 @elseif ($firstAvailable === 0)
                     <p class="mt-4 rounded bg-stone-100 p-3 text-sm">Semua tiket untuk konser ini sudah habis.</p>
                 @else
-                    <form method="POST" action="{{ route('checkout.store', $concert) }}"
+                    <form method="POST" action="{{ route('checkout.store', $concert) }}" enctype="multipart/form-data"
+                          x-on:message.window="if ($event.origin === window.location.origin) { if ($event.data === 'privacy:accepted') { privacyOk = true } else if ($event.data === 'privacy:declined') { privacyOk = false } privacyOpen = false }"
                           x-data="{
                               types: @js($types),
                               typeId: {{ $firstAvailable }},
                               qty: 1,
+                              privacyOk: {{ $privacyOk ? 'true' : 'false' }},
+                              privacyOpen: false,
                               get type() { return this.types.find(t => t.id == this.typeId); },
                               get total() { return this.type ? this.type.price * this.qty : 0; },
                               rupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
@@ -93,11 +96,33 @@
                             </template>
                         </div>
 
+                        <div class="space-y-2 border-t border-stone-200 pt-3">
+                            <p class="text-sm font-medium">Verifikasi identitas</p>
+                            <p class="text-xs text-stone-500">Unggah kartu identitas Anda seperti KTP, KTM, SIM, dll. Dokumen ini hanya dapat dilihat oleh Anda, penyelenggara konser ini, dan admin.</p>
+                            <input type="file" name="identity_document" accept="image/png,image/jpeg,application/pdf" required class="block w-full text-sm">
+                            <p class="text-xs text-stone-500">Format JPG, PNG, atau PDF, maksimal 4 MB.</p>
+                        </div>
+
+                        <p x-show="privacyOk" x-cloak class="rounded bg-green-50 px-3 py-2 text-sm text-green-800">Kebijakan Privasi sudah Anda setujui.</p>
+                        <div x-show="! privacyOk" x-cloak class="rounded border border-amber-200 bg-amber-50 p-3 text-sm">
+                            <p>Sebelum memesan, buka dan setujui Kebijakan Privasi terlebih dahulu.</p>
+                            <button type="button" @click="privacyOpen = true" class="mt-2 font-medium text-teal-700 underline">Buka Kebijakan Privasi</button>
+                        </div>
+
                         <div class="flex justify-between border-t border-stone-200 pt-3 text-sm">
                             <span>Total</span><span class="font-semibold" x-text="rupiah(total)"></span>
                         </div>
-                        <button class="w-full rounded bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">Pesan sekarang</button>
-                        <p class="text-xs text-stone-500">Pesanan harus dibayar dalam 24 jam, jika tidak akan dibatalkan otomatis.</p>
+                        <button :disabled="! privacyOk" class="w-full rounded bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">Pesan sekarang</button>
+                        <p class="text-xs text-stone-500">Pesanan harus dibayar dalam 1 jam, jika tidak akan dibatalkan otomatis dan kuota dikembalikan.</p>
+
+                        {{-- Jendela Kebijakan Privasi: form di belakangnya tidak ikut ter-reset --}}
+                        <div x-show="privacyOpen" x-cloak x-transition.opacity @keydown.escape.window="privacyOpen = false"
+                             @click.self="privacyOpen = false"
+                             class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                            <div class="h-[85vh] w-full max-w-2xl overflow-hidden rounded-lg bg-white shadow-xl">
+                                <iframe :src="privacyOpen ? '{{ route('privacy', ['embed' => 1]) }}' : 'about:blank'" title="Kebijakan Privasi" class="h-full w-full"></iframe>
+                            </div>
+                        </div>
                     </form>
                 @endif
             @endguest

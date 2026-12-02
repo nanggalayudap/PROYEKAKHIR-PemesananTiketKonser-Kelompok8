@@ -13,21 +13,27 @@
     <header class="border-b border-stone-200 bg-white print:hidden">
         <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
             <a href="{{ route('home') }}" class="text-xl font-bold tracking-tight text-teal-800">Eventra</a>
+            @php
+                // kelas link navbar: halaman yang sedang dibuka diberi garis bawah tebal saja
+                $navLink = fn (bool $active) => 'border-b-4 pb-1 ' . ($active
+                    ? 'border-teal-700'
+                    : 'border-transparent hover:text-teal-700');
+            @endphp
             <div class="flex items-center gap-5 text-sm">
-                <a href="{{ route('home') }}" class="hover:text-teal-700">Beranda</a>
-                <a href="{{ route('concerts.index') }}" class="hover:text-teal-700">Daftar Konser</a>
-                <a href="{{ route('about') }}" class="hover:text-teal-700">Tentang Kami</a>
+                <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}">Beranda</a>
+                <a href="{{ route('concerts.index') }}" class="{{ $navLink(request()->routeIs('concerts.*')) }}">Daftar Konser</a>
+                <a href="{{ route('about') }}" class="{{ $navLink(request()->routeIs('about', 'privacy')) }}">Tentang Kami</a>
                 <span class="hidden h-5 w-px bg-stone-300 sm:block"></span>
                 @auth
                     @role('customer')
-                        <a href="{{ route('tickets.index') }}" class="hover:text-teal-700">Tiket Saya</a>
-                        <a href="{{ route('orders.index') }}" class="hover:text-teal-700">Riwayat</a>
+                        <a href="{{ route('tickets.index') }}" class="{{ $navLink(request()->routeIs('tickets.*')) }}">Tiket Saya</a>
+                        <a href="{{ route('orders.index') }}" class="{{ $navLink(request()->routeIs('orders.*')) }}">Riwayat</a>
                     @endrole
-                    <a href="{{ route('dashboard') }}" class="hover:text-teal-700">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="{{ $navLink(request()->routeIs('dashboard', '*.dashboard')) }}">Dashboard</a>
 
                     {{-- Dropdown nama pengguna --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                        <button type="button" @click="open = ! open" class="flex items-center gap-1 font-medium hover:text-teal-700">
+                        <button type="button" @click="open = ! open" class="flex items-center gap-1 {{ $navLink(request()->routeIs('profile.*')) }}">
                             {{ auth()->user()->name }}
                             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
                         </button>
@@ -40,7 +46,7 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="hover:text-teal-700">Login</a>
+                    <a href="{{ route('login') }}" class="{{ $navLink(request()->routeIs('login')) }}">Login</a>
                     <a href="{{ route('register') }}" class="rounded bg-teal-700 px-3 py-1.5 text-white hover:bg-teal-800">Register</a>
                 @endauth
             </div>

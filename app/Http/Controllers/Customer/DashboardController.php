@@ -18,7 +18,7 @@ class DashboardController extends Controller
             'waiting' => $user->orders()->where('status', 'waiting_verification')->count(),
         ];
 
-        $recentOrders = $user->orders()->with('concert')->withCount('tickets')->latest()->take(3)->get();
+        $recentOrders = $user->orders()->whereNull('hidden_by_customer_at')->with('concert')->withCount('tickets')->latest()->take(3)->get();
 
         $upcoming = Concert::where('status', 'published')->where('event_date', '>=', now());
 

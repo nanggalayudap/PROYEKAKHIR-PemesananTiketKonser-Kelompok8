@@ -15,7 +15,6 @@ class CatalogController extends Controller
         ]);
 
         $published = Concert::where('status', 'published')->where('event_date', '>=', now());
-
         $concerts = (clone $published)
             ->with('ticketTypes')
             ->when($request->filled('q'), function ($query) use ($request) {
@@ -26,18 +25,18 @@ class CatalogController extends Controller
             ->orderBy('event_date')
             ->paginate(9)
             ->withQueryString();
-
         $cities = (clone $published)->distinct()->orderBy('city')->pluck('city');
-
         return view('customer.catalog', compact('concerts', 'cities'));
     }
 
     public function show(Concert $concert)
     {
         abort_unless($concert->status === 'published', 404);
-
         $concert->load('ticketTypes');
-
-        return view('customer.concert-detail', compact('concert'));
+        $privacyOk = session()->has('privacy_token') && session()->has('errors');
+        if (! $privacyOk) {
+            session()->forget(['privacy_token', 'privacy_accepted_at']);
+        }
+        return view('customer.concert-detail', compact('concert', 'privacyOk'));
     }
 }

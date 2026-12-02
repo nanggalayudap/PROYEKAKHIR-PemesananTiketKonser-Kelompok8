@@ -10,12 +10,34 @@ class OrderController extends Controller
 {
     public function index()
     {
-        $orders = Order::with('concert')->withCount('tickets')
-            ->where('user_id', auth()->id())
-            ->latest()
-            ->paginate(10);
+        $visible = Order::where('user_id', auth()->id())->whereNull('hidden_by_customer_at');
+        $orders = (clone $visible)->with('concert')->withCount('tickets')->latest()->paginate(10);
+        $cancelledCount = (clone $visible)->where(fn ($q) => $this->cancelledScope($q))->count();
 
-        return view('customer.orders', compact('orders'));
+        return view('customer.orders', compact('orders', 'cancelledCount'));
+    }
+
+    public function hide(Order $order)
+    {
+        $this->ownOrFail($order);
+
+        if (! in_array($order->effectiveStatus(), ['rejected', 'expired'], true)) {
+            return back()->with('error', 'Hanya pesanan yang ditolak atau kedaluwarsa yang dapat dihapus dari riwayat.');
+        }
+        $order->hidden_by_customer_at = now();
+        $order->save();
+
+        return redirect()->route('orders.index')->with('success', 'Pesanan dihapus dari riwayat Anda.');
+    }
+
+    public function hideCancelled()
+    {
+        $count = Order::where('user_id', auth()->id())
+            ->whereNull('hidden_by_customer_at')
+            ->where(fn ($q) => $this->cancelledScope($q))
+            ->update(['hidden_by_customer_at' => now()]);
+
+        return redirect()->route('orders.index')->with('success', "{$count} pesanan dihapus dari riwayat Anda.");
     }
 
     public function show(Order $order)
@@ -75,6 +97,13 @@ class OrderController extends Controller
         $order->load(['concert', 'tickets.ticketType']);
 
         return view('customer.eticket', compact('order'));
+    }
+
+    private function cancelledScope($query)
+    {
+        return $query->where('status', 'rejected')
+            ->orWhere('status', 'expired')
+            ->orWhere(fn ($q) => $q->where('status', 'pending')->where('expires_at', '<=', now()));
     }
 
     private function ownOrFail(Order $order): void
