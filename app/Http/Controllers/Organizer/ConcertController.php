@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -49,7 +50,7 @@ class ConcertController extends Controller
             $bannerPath = $this->encodeBannerDataUrl($request->file('banner'));
         }
 
-        $concert = Concert::create([
+        $dataCreate = [
             'user_id' => Auth::id(),
             'title' => $validated['title'],
             'slug' => Str::slug($validated['title']).'-'.Str::lower(Str::random(5)),
@@ -57,12 +58,17 @@ class ConcertController extends Controller
             'banner' => $bannerPath,
             'lineup' => $validated['lineup'],
             'description' => $validated['description'],
-            'terms_and_conditions' => $validated['terms_and_conditions'] ?? null,
             'venue' => $validated['venue'],
             'city' => $validated['city'],
             'event_date' => $validated['event_date'],
             'status' => 'draft',
-        ]);
+        ];
+
+        if (Schema::hasColumn('concerts', 'terms_and_conditions')) {
+            $dataCreate['terms_and_conditions'] = $validated['terms_and_conditions'] ?? null;
+        }
+
+        $concert = Concert::create($dataCreate);
 
         return redirect()->route('organizer.ticket-types.index', $concert)
             ->with('success', 'Konser berhasil dibuat dengan status draft. Silakan tambahkan kategori tiket.');
@@ -104,11 +110,14 @@ class ConcertController extends Controller
             'genre' => $validated['genre'] ?? null,
             'lineup' => $validated['lineup'],
             'description' => $validated['description'],
-            'terms_and_conditions' => $validated['terms_and_conditions'] ?? null,
             'venue' => $validated['venue'],
             'city' => $validated['city'],
             'event_date' => $validated['event_date'],
         ];
+
+        if (Schema::hasColumn('concerts', 'terms_and_conditions')) {
+            $dataUpdate['terms_and_conditions'] = $validated['terms_and_conditions'] ?? null;
+        }
 
         if ($request->hasFile('banner')) {
             $this->deleteLegacyBanner($concert->banner);
@@ -140,9 +149,38 @@ class ConcertController extends Controller
 
     private function encodeBannerDataUrl(UploadedFile $file): string
     {
-        $mime = $file->getMimeType() ?: 'image/jpeg';
+        $realPath = $file->getRealPath();
+        $rawContent = $realPath && is_readable($realPath) ? file_get_contents($realPath) : $file->get();
+        $mime = $file->getClientMimeType() ?: 'image/jpeg';
 
-        return 'data:'.$mime.';base64,'.base64_encode($file->get());
+        if (is_string($rawContent) && function_exists('imagecreatefromstring') && function_exists('imagejpeg')) {
+            $image = @imagecreatefromstring($rawContent);
+            if ($image !== false) {
+                $width = imagesx($image);
+                $height = imagesy($image);
+                $maxWidth = 1600;
+
+                if ($width > $maxWidth && $height > 0) {
+                    $newWidth = $maxWidth;
+                    $newHeight = (int) round(($height / $width) * $maxWidth);
+                    $resized = imagecreatetruecolor($newWidth, $newHeight);
+                    imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+                    imagedestroy($image);
+                    $image = $resized;
+                }
+
+                ob_start();
+                imagejpeg($image, null, 82);
+                $compressed = ob_get_clean();
+                imagedestroy($image);
+
+                if (is_string($compressed) && $compressed !== '') {
+                    return 'data:image/jpeg;base64,'.base64_encode($compressed);
+                }
+            }
+        }
+
+        return 'data:'.$mime.';base64,'.base64_encode((string) $rawContent);
     }
 
     private function deleteLegacyBanner(?string $banner): void
