@@ -17,6 +17,9 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isCustomer = $this->user()?->hasRole('customer') ?? true;
+        $identityRule = $isCustomer ? 'required' : 'nullable';
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -28,8 +31,8 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
             'whatsapp' => ['required', 'string', 'max:25', new IndonesianPhoneNumber],
-            'identity_type' => ['required', 'string', Rule::in(['KTP', 'SIM', 'Paspor', 'Kartu Pelajar'])],
-            'identity_number' => ['required', 'string', 'min:5', 'max:50', 'regex:/^[A-Za-z0-9\-\s]+$/'],
+            'identity_type' => [$identityRule, 'string', Rule::in(['KTP', 'SIM', 'Paspor', 'Kartu Pelajar'])],
+            'identity_number' => [$identityRule, 'string', 'min:5', 'max:50', 'regex:/^[A-Za-z0-9\-\s]+$/'],
         ];
     }
 

@@ -56,7 +56,7 @@
 
             <div>
                 <x-input-label for="identity_type" value="Tipe Identitas" />
-                <select id="identity_type" name="identity_type" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#3C84D8] focus:ring-[#3C84D8] text-sm">
+                <select id="identity_type" name="identity_type" @required($user->hasRole('customer')) class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#3C84D8] focus:ring-[#3C84D8] text-sm">
                     <option value="">-- Pilih Tipe Identitas --</option>
                     @foreach (['KTP', 'SIM', 'Paspor', 'Kartu Pelajar'] as $type)
                         <option value="{{ $type }}" @selected(old('identity_type', $user->identity_type) === $type)>{{ $type }}</option>
@@ -67,7 +67,7 @@
 
             <div>
                 <x-input-label for="identity_number" value="Nomor Identitas (NIK / SIM / Paspor)" />
-                <x-text-input id="identity_number" name="identity_number" type="text" placeholder="Masukkan nomor identitas" class="mt-1 block w-full" :value="old('identity_number', $user->identity_number)" required />
+                <x-text-input id="identity_number" name="identity_number" type="text" placeholder="Masukkan nomor identitas" class="mt-1 block w-full" :value="old('identity_number', $user->identity_number)" :required="$user->hasRole('customer')" />
                 <x-input-error class="mt-2" :messages="$errors->get('identity_number')" />
             </div>
         </div>

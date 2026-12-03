@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -35,6 +36,14 @@ class ProfileController extends Controller
     {
         $validated = $request->validated();
         $validated['whatsapp'] = PhoneNumber::normalize($validated['whatsapp']);
+
+        if (! Schema::hasColumn('users', 'identity_type')) {
+            unset($validated['identity_type']);
+        }
+
+        if (! Schema::hasColumn('users', 'identity_number')) {
+            unset($validated['identity_number']);
+        }
 
         $user = $request->user();
         $user->fill($validated);
