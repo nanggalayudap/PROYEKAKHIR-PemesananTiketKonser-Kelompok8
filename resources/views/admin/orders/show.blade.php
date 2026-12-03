@@ -85,10 +85,10 @@
                         <img src="{{ asset('storage/' . $order->payment_proof) }}" alt="Bukti Transfer" class="w-full rounded-lg border border-[#E2E7F5] object-contain">
                     </div>
                 @endif
-                @if ($order->identity_card)
+                @if ($order->identityCardUrl())
                     <div class="h-fit rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
                         <h2 class="font-semibold mb-3">Identitas Pembeli</h2>
-                        <img src="{{ asset('storage/' . $order->identity_card) }}" alt="Identitas Pembeli" class="w-full rounded-lg border border-[#E2E7F5] object-contain">
+                        <img src="{{ $order->identityCardUrl() }}" alt="Identitas Pembeli" class="w-full rounded-lg border border-[#E2E7F5] object-contain">
                     </div>
                 @endif
             </aside>

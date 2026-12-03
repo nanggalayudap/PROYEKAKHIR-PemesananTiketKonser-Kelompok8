@@ -90,11 +90,27 @@
                     </li>
                 @endforeach
             </ul>
-            @if ($order->identity_card)
-                <p class="mt-3 border-t border-[#E2E7F5] pt-3 text-xs text-[#646B8A]">
-                    Foto identitas sudah diunggah.
-                    <a href="{{ asset('storage/' . $order->identity_card) }}" target="_blank" rel="noopener noreferrer" class="font-medium text-[#3C84D8] underline hover:text-[#23238E]">Lihat dokumen</a>
-                </p>
+            @if ($order->identityCardUrl())
+                <div class="mt-3 border-t border-[#E2E7F5] pt-3 text-xs text-[#646B8A]" x-data="{ showIdentity: false }">
+                    <span>Foto identitas sudah diunggah.</span>
+                    <button type="button" @click="showIdentity = true" class="ml-1 font-medium text-[#3C84D8] underline hover:text-[#23238E]">
+                        Lihat dokumen
+                    </button>
+
+                    <div x-show="showIdentity" x-cloak @click.self="showIdentity = false" @keydown.escape.window="showIdentity = false"
+                         class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+                        <div class="relative w-full max-w-lg rounded-2xl border border-[#E2E7F5] bg-white p-4 shadow-xl">
+                            <div class="mb-3 flex items-center justify-between">
+                                <h3 class="text-sm font-bold text-[#23238E]">Kartu Identitas Pemesan</h3>
+                                <button type="button" @click="showIdentity = false" class="rounded-lg px-2 py-1 text-xs font-semibold text-[#646B8A] hover:bg-[#F6F8FC] hover:text-[#23238E]">
+                                    Tutup
+                                </button>
+                            </div>
+                            <img src="{{ $order->identityCardUrl() }}" alt="Kartu Identitas Pemesan"
+                                 class="max-h-[75vh] w-full rounded-xl border border-[#E2E7F5] object-contain">
+                        </div>
+                    </div>
+                </div>
             @endif
             <p class="mt-3 flex justify-between border-t border-[#E2E7F5] pt-3 text-sm font-semibold">
                 <span>Total</span><span>Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>

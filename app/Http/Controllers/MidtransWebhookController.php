@@ -23,7 +23,7 @@ class MidtransWebhookController extends Controller
             return response()->json(['message' => 'Payload notifikasi tidak lengkap.'], 422);
         }
 
-        $serverKey = (string) config('services.midtrans.server_key');
+        $serverKey = (string) config('midtrans.server_key');
         $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
 
         if (! hash_equals($expectedSignature, $signatureKey)) {

@@ -15,7 +15,7 @@ beforeEach(function () {
         Role::firstOrCreate(['name' => $roleName]);
     }
 
-    config(['services.midtrans.server_key' => 'SB-Mid-server-test-key']);
+    config(['midtrans.server_key' => 'SB-Mid-server-test-key']);
 });
 
 function createPendingOrder(int $quota = 10, int $qty = 2, bool $expired = false): array
@@ -329,6 +329,15 @@ test('snap token requires identity card upload and privacy policy agreement', fu
         ->assertOk()
         ->assertJson(['snap_token' => 'snap-test-token']);
 
-    expect($order->fresh()->identity_card)->not->toBeNull();
-    Storage::disk('public')->assertExists($order->fresh()->identity_card);
+    expect($order->fresh()->identity_card)->toStartWith('data:image/');
+    expect(config('midtrans.enabled_payments'))->toBe([
+        'bca_va',
+        'bni_va',
+        'bri_va',
+        'echannel',
+        'permata_va',
+        'other_va',
+        'indomaret',
+        'alfamart',
+    ]);
 });

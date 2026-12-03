@@ -187,7 +187,7 @@
                     <span class="inline-block rounded-full bg-[#F5A4E3]/40 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#23238E]">
                         Pembayaran Instan
                     </span>
-                    <h2 class="mt-2 text-lg font-bold text-[#23238E]">QRIS, Virtual Account &amp; E-Wallet</h2>
+                    <h2 class="mt-2 text-lg font-bold text-[#23238E]">Virtual Account, Indomaret &amp; Alfamart</h2>
                     <p class="mt-0.5 text-xs text-[#646B8A]">Otomatis terverifikasi dan E-Ticket QR langsung aktif setelah pembayaran lunas.</p>
                 </div>
                 <div class="text-right">
@@ -275,8 +275,8 @@
     </div>
 
     <script
-        src="{{ config('services.midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
-        data-client-key="{{ config('services.midtrans.client_key') }}"
+        src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
+        data-client-key="{{ config('midtrans.client_key') }}"
     ></script>
     <script>
         (() => {

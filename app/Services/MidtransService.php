@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use Illuminate\Support\Facades\Log;
 use Midtrans\Config as MidtransConfig;
 use Midtrans\Snap as MidtransSnap;
 use Midtrans\Transaction as MidtransTransaction;
@@ -11,10 +12,10 @@ class MidtransService
 {
     public function configure(): void
     {
-        MidtransConfig::$serverKey = (string) config('services.midtrans.server_key');
-        MidtransConfig::$isProduction = (bool) config('services.midtrans.is_production', false);
-        MidtransConfig::$isSanitized = (bool) config('services.midtrans.is_sanitized', true);
-        MidtransConfig::$is3ds = (bool) config('services.midtrans.is_3ds', true);
+        MidtransConfig::$serverKey = (string) config('midtrans.server_key');
+        MidtransConfig::$isProduction = (bool) config('midtrans.is_production', false);
+        MidtransConfig::$isSanitized = (bool) config('midtrans.is_sanitized', true);
+        MidtransConfig::$is3ds = (bool) config('midtrans.is_3ds', true);
     }
 
     /**
@@ -48,14 +49,24 @@ class MidtransService
                 'order_id' => $midtransOrderId,
                 'gross_amount' => $grossAmount,
             ],
+            'enabled_payments' => config('midtrans.enabled_payments', [
+                'bca_va',
+                'bni_va',
+                'bri_va',
+                'echannel',
+                'permata_va',
+                'other_va',
+                'indomaret',
+                'alfamart',
+            ]),
             'item_details' => $itemDetails,
             'customer_details' => [
                 'first_name' => $order->user->name ?? 'Customer',
                 'email' => $order->user->email ?? '',
             ],
             'custom_expiry' => [
-                'expiry_duration' => (int) config('services.midtrans.custom_expiry.duration', 15),
-                'unit' => (string) config('services.midtrans.custom_expiry.unit', 'minute'),
+                'expiry_duration' => (int) config('midtrans.custom_expiry.duration', 15),
+                'unit' => (string) config('midtrans.custom_expiry.unit', 'minute'),
             ],
         ];
 
@@ -81,13 +92,19 @@ class MidtransService
             return $order->effectiveStatus();
         }
 
-        if ((string) config('services.midtrans.server_key') === '') {
+        if ((string) config('midtrans.server_key') === '') {
             return $order->effectiveStatus();
         }
 
         try {
             $status = $this->fetchTransactionStatus($order->midtrans_order_id);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            Log::channel('stderr')->warning('Midtrans syncOrderStatus gagal', [
+                'order_code' => $order->order_code,
+                'midtrans_order_id' => $order->midtrans_order_id,
+                'error' => $e->getMessage(),
+            ]);
+
             return $order->effectiveStatus();
         }
 

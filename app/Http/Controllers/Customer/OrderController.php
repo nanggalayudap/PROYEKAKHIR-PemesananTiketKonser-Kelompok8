@@ -9,7 +9,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
@@ -78,22 +80,16 @@ class OrderController extends Controller
         ]);
 
         if ($request->hasFile('identity_card')) {
-            try {
-                if ($order->identity_card) {
-                    Storage::disk('public')->delete($order->identity_card);
-                }
-
-                $identityPath = $request->file('identity_card')->store('identities', 'public');
-            } catch (\Throwable) {
-                $identityPath = 'identities/'.$request->file('identity_card')->hashName();
-            }
+            $file = $request->file('identity_card');
+            $mime = $file->getMimeType() ?: 'image/jpeg';
+            $dataUrl = 'data:'.$mime.';base64,'.base64_encode($file->get());
 
             $order->update([
-                'identity_card' => $identityPath,
+                'identity_card' => $dataUrl,
             ]);
         }
 
-        if ((string) config('services.midtrans.server_key') === '') {
+        if ((string) config('midtrans.server_key') === '') {
             return response()->json([
                 'message' => 'Konfigurasi sistem pembayaran belum tersedia.',
             ], 500);
@@ -101,7 +97,12 @@ class OrderController extends Controller
 
         try {
             $result = $midtrans->createSnapToken($order);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            Log::channel('stderr')->error('Midtrans createSnapToken gagal', [
+                'order_code' => $order->order_code,
+                'error' => $e->getMessage(),
+            ]);
+
             return response()->json([
                 'message' => 'Gagal memulai sesi pembayaran. Silakan coba lagi.',
             ], 502);
@@ -163,11 +164,15 @@ class OrderController extends Controller
             'Hanya riwayat pesanan yang sudah kedaluwarsa yang dapat dihapus.'
         );
 
-        if ($order->payment_proof) {
-            Storage::disk('public')->delete($order->payment_proof);
-        }
-        if ($order->identity_card) {
-            Storage::disk('public')->delete($order->identity_card);
+        try {
+            if ($order->payment_proof && ! Str::startsWith($order->payment_proof, 'data:')) {
+                Storage::disk('public')->delete($order->payment_proof);
+            }
+            if ($order->identity_card && ! Str::startsWith($order->identity_card, 'data:')) {
+                Storage::disk('public')->delete($order->identity_card);
+            }
+        } catch (\Throwable) {
+            // Abaikan error filesystem read-only saat menghapus riwayat.
         }
 
         $order->delete();
