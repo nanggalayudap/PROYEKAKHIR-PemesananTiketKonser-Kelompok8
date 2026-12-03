@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Organizer\AttendeeController as OrganizerAttendeeController;
 use App\Http\Controllers\Organizer\CheckInController as OrganizerCheckInController;
 use App\Http\Controllers\Organizer\ConcertController as OrganizerConcertController;
 use App\Http\Controllers\Organizer\DashboardController as OrganizerDashboardController;
@@ -29,6 +30,9 @@ Route::middleware(['auth', 'role:organizer', 'can:access-organizer'])
         Route::delete('/concerts/{concert}/ticket-types/{ticketType}', [OrganizerTicketTypeController::class, 'destroy'])
             ->middleware('can:manageTicketTypes,concert')
             ->name('ticket-types.destroy');
+
+        // Manajemen Penonton & Pendapatan per Konser
+        Route::get('/attendees', [OrganizerAttendeeController::class, 'index'])->name('attendees.index');
 
         // Validasi Check-In Gate
         Route::get('/check-in', [OrganizerCheckInController::class, 'index'])->name('checkin.index');

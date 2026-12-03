@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Concert;
+use App\Models\Order;
+use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -29,12 +31,48 @@ class ConcertController extends Controller
         return view('admin.concerts.index', compact('daftarKonser'));
     }
 
-    public function show(Concert $concert): View
+    public function show(Request $request, Concert $concert): View
     {
         Gate::authorize('view', $concert);
         $concert->load(['user', 'ticketTypes']);
 
-        return view('admin.concerts.show', compact('concert'));
+        $pendapatanKonser = Order::where('concert_id', $concert->id)
+            ->where('status', 'paid')
+            ->sum('total_price');
+
+        $tiketTerjual = Ticket::whereHas('order', fn ($q) => $q->where('concert_id', $concert->id)->where('status', 'paid'))
+            ->count();
+
+        $sudahCheckIn = Ticket::where('is_checked_in', true)
+            ->whereHas('order', fn ($q) => $q->where('concert_id', $concert->id)->where('status', 'paid'))
+            ->count();
+
+        $daftarPenonton = Ticket::with(['order.user', 'ticketType'])
+            ->whereHas('order', function ($q) use ($concert, $request) {
+                $q->where('concert_id', $concert->id)
+                    ->when($request->filled('order_status'), fn ($oq) => $oq->where('status', $request->string('order_status')));
+            })
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $search = $request->string('search')->toString();
+                $q->where(function ($w) use ($search) {
+                    $w->where('attendee_name', 'like', "%{$search}%")
+                        ->orWhere('ticket_code', 'like', "%{$search}%")
+                        ->orWhereHas('order', fn ($o) => $o->where('order_code', 'like', "%{$search}%"));
+                });
+            })
+            ->when($request->input('checkin') === 'yes', fn ($q) => $q->where('is_checked_in', true))
+            ->when($request->input('checkin') === 'no', fn ($q) => $q->where('is_checked_in', false))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.concerts.show', compact(
+            'concert',
+            'pendapatanKonser',
+            'tiketTerjual',
+            'sudahCheckIn',
+            'daftarPenonton'
+        ));
     }
 
     public function updateStatus(Request $request, Concert $concert): RedirectResponse

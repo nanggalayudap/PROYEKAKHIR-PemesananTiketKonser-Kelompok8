@@ -33,6 +33,7 @@
                         <th class="px-4 py-3 font-medium">Kota & Venue</th>
                         <th class="px-4 py-3 font-medium">Tanggal Acara</th>
                         <th class="px-4 py-3 font-medium">Status</th>
+                        <th class="px-4 py-3 font-medium">Pendapatan</th>
                         <th class="px-4 py-3 font-medium">Kategori & Sisa Kuota</th>
                         <th class="px-4 py-3 font-medium"></th>
                     </tr>
@@ -53,6 +54,9 @@
                             <td class="px-4 py-3">
                                 <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-medium {{ $statusClass }}">{{ $konser->status }}</span>
                             </td>
+                            <td class="px-4 py-3 font-semibold text-[#23238E]">
+                                Rp {{ number_format($konser->paid_revenue ?? 0, 0, ',', '.') }}
+                            </td>
                             <td class="px-4 py-3 text-[#646B8A]">
                                 @forelse ($konser->ticketTypes as $type)
                                     <div>{{ $type->name }}: <span class="font-medium">{{ $type->quota }} sisa</span> (Rp {{ number_format($type->price, 0, ',', '.') }})</div>
@@ -62,6 +66,7 @@
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <div class="flex justify-end gap-3">
+                                    <a href="{{ route('organizer.attendees.index', ['concert_id' => $konser->id]) }}" class="text-[#23238E] font-medium hover:underline">Penonton</a>
                                     <a href="{{ route('organizer.ticket-types.index', $konser) }}" class="text-[#3C84D8] hover:underline">Atur Tiket</a>
                                     <a href="{{ route('organizer.concerts.show', $konser) }}" class="text-[#646B8A] hover:underline">Detail</a>
                                 </div>
@@ -69,7 +74,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-10 text-center text-[#646B8A]">Anda belum membuat konser. <a href="{{ route('organizer.concerts.create') }}" class="text-[#3C84D8] underline">Buat sekarang</a></td>
+                            <td colspan="7" class="px-4 py-10 text-center text-[#646B8A]">Anda belum membuat konser. <a href="{{ route('organizer.concerts.create') }}" class="text-[#3C84D8] underline">Buat sekarang</a></td>
                         </tr>
                     @endforelse
                 </tbody>

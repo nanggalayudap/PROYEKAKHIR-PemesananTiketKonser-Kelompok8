@@ -70,6 +70,8 @@
         {{-- Aksi cepat --}}
         <aside class="h-fit rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm space-y-3">
             <h2 class="font-semibold">Aksi</h2>
+            <a href="{{ route('organizer.attendees.index', ['concert_id' => $concert->id]) }}"
+               class="block w-full rounded-lg bg-[#E0EEFF] px-4 py-2 text-center text-sm font-semibold text-[#23238E] hover:bg-[#3C84D8] hover:text-white">Penonton &amp; Pendapatan Konser</a>
             <a href="{{ route('organizer.concerts.edit', $concert) }}"
                class="block w-full rounded-lg border border-[#E2E7F5] px-4 py-2 text-center text-sm font-medium text-[#18184A] hover:bg-[#F6F8FC]">Edit Konser</a>
             <a href="{{ route('organizer.ticket-types.index', $concert) }}"

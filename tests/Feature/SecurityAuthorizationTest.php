@@ -3,6 +3,7 @@
 use App\Models\Concert;
 use App\Models\Order;
 use App\Models\ScannerAccessCode;
+use App\Models\Ticket;
 use App\Models\TicketType;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
@@ -155,4 +156,64 @@ test('customer dashboard route redirects to home beranda', function () {
     $this->actingAs($customer)
         ->get(route('dashboard'))
         ->assertRedirect(route('home'));
+});
+
+test('admin and organizer can filter attendees and revenue per concert without cross-eo access', function () {
+    $admin = User::factory()->create();
+    $admin->assignRole('admin');
+
+    $organizerA = User::factory()->create();
+    $organizerA->assignRole('organizer');
+    [$concertA, $ticketTypeA] = makeConcertForOrganizer($organizerA, 'Konser Alpha');
+
+    $organizerB = User::factory()->create();
+    $organizerB->assignRole('organizer');
+    [$concertB] = makeConcertForOrganizer($organizerB, 'Konser Beta');
+
+    $customer = User::factory()->create();
+    $customer->assignRole('customer');
+
+    $order = Order::create([
+        'user_id' => $customer->id,
+        'concert_id' => $concertA->id,
+        'order_code' => 'ORD-ATT001',
+        'total_price' => 150000,
+        'identity_card' => 'data:image/png;base64,iVBORw0KGgo=',
+        'status' => 'paid',
+        'expires_at' => now()->addMinutes(15),
+    ]);
+
+    Ticket::create([
+        'order_id' => $order->id,
+        'ticket_type_id' => $ticketTypeA->id,
+        'attendee_name' => 'Penonton Alpha',
+    ]);
+
+    // EO A can view attendees & identity for Concert A, but cannot view Concert B
+    $this->actingAs($organizerA)
+        ->get(route('organizer.attendees.index', ['concert_id' => $concertA->id]))
+        ->assertOk()
+        ->assertSee('Penonton Alpha')
+        ->assertSee('150.000')
+        ->assertSee('Lihat Identitas');
+
+    $this->actingAs($organizerA)
+        ->get(route('organizer.attendees.index', ['concert_id' => $concertB->id]))
+        ->assertNotFound();
+
+    // Admin can filter orders & view concert attendees
+    $this->actingAs($admin)
+        ->get(route('admin.orders.index', ['concert_id' => $concertA->id]))
+        ->assertOk()
+        ->assertSee('ORD-ATT001');
+
+    $this->actingAs($admin)
+        ->get(route('admin.concerts.show', $concertA))
+        ->assertOk()
+        ->assertSee('Penonton Alpha');
+
+    // Customer cannot access organizer attendees
+    $this->actingAs($customer)
+        ->get(route('organizer.attendees.index'))
+        ->assertForbidden();
 });

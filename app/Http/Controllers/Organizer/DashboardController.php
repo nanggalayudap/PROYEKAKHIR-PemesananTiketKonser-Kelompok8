@@ -33,6 +33,7 @@ class DashboardController extends Controller
             ->count();
 
         $daftarKonser = Concert::with('ticketTypes')
+            ->withSum(['orders as paid_revenue' => fn ($q) => $q->where('status', 'paid')], 'total_price')
             ->where('user_id', $organizerId)
             ->latest()
             ->get();
