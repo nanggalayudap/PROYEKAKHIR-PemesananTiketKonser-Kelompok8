@@ -1,7 +1,7 @@
 <footer class="mt-16 border-t border-[#E2E7F5] bg-white print:hidden">
     <!-- <div class="h-1.5 w-full bg-gradient-to-r from-[#FCE2C1] via-[#F5A4E3] to-[#3C84D8]"></div> -->
     <div class="h-1.5 w-full bg-[#FCE2C1]"></div>
-    <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="w-full px-4 py-10 sm:px-6 lg:px-10 xl:px-12">
         <div class="grid gap-8 md:grid-cols-3">
             <div>
                 <a href="{{ route('home') }}" class="inline-block transition-transform duration-200 hover:scale-[1.03]">
@@ -21,7 +21,11 @@
                     <li><a href="{{ route('privacy') }}" class="transition-colors hover:text-[#3C84D8]">Kebijakan Privasi</a></li>
                     @guest
                         <li><a href="{{ route('login') }}" class="transition-colors hover:text-[#3C84D8]">Masuk</a></li>
-                        <li><a href="{{ route('register') }}" class="font-semibold text-[#23238E] transition-colors hover:text-[#3C84D8]">Daftar Sekarang</a></li>
+                        <li><a href="{{ route('register') }}" class="font-semibold text-[#23238E] transition-colors hover:text-[#3C84D8]">Daftar Customer</a></li>
+                        <li class="pt-1">
+                            <a href="{{ route('register.organizer') }}" class="font-semibold text-[#3C84D8] transition-colors hover:text-[#23238E]">Daftar sebagai Event Organizer</a>
+                            <p class="mt-0.5 text-xs text-[#646B8A]">Khusus penyelenggara acara &amp; memerlukan validasi persetujuan Admin.</p>
+                        </li>
                     @else
                         <li><a href="{{ route('dashboard') }}" class="font-semibold text-[#23238E] transition-colors hover:text-[#3C84D8]">Dashboard Saya</a></li>
                     @endguest

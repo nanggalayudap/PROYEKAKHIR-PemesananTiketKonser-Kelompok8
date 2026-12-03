@@ -8,7 +8,7 @@ use App\Http\Controllers\Organizer\ScannerController as OrganizerScannerControll
 use App\Http\Controllers\Organizer\TicketTypeController as OrganizerTicketTypeController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'role:organizer', 'can:access-organizer'])
+Route::middleware(['auth', 'role:organizer', 'can:access-organizer', 'organizer.approved'])
     ->prefix('organizer')
     ->name('organizer.')
     ->group(function () {

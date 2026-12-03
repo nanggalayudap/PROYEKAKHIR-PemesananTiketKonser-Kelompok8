@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureCustomerProfileComplete;
+use App\Http\Middleware\EnsureOrganizerApproved;
 use App\Http\Middleware\EnsureScannerIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'scanner.active' => EnsureScannerIsActive::class,
+            'organizer.approved' => EnsureOrganizerApproved::class,
+            'profile.complete' => EnsureCustomerProfileComplete::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

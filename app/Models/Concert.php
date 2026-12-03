@@ -17,6 +17,7 @@ class Concert extends Model
         'banner',
         'lineup',
         'description',
+        'terms_and_conditions',
         'venue',
         'city',
         'event_date',
@@ -62,5 +63,30 @@ class Concert extends Model
         }
 
         return asset('storage/'.$this->banner);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function termsList(): array
+    {
+        $custom = trim((string) $this->terms_and_conditions);
+
+        if ($custom !== '') {
+            $lines = preg_split('/\r\n|\r|\n/', $custom) ?: [];
+            $filtered = array_values(array_filter(array_map('trim', $lines), fn (string $line): bool => $line !== ''));
+
+            if (! empty($filtered)) {
+                return $filtered;
+            }
+        }
+
+        return [
+            'E-Ticket bersifat rahasia dan hanya berlaku untuk 1 (satu) kali check-in sesuai nama pemegang tiket.',
+            'Pembeli wajib menunjukkan E-Ticket beserta kartu identitas asli (KTP/SIM/Paspor/Kartu Pelajar) yang sesuai saat penukaran atau masuk area acara.',
+            'Tiket yang sudah dibeli dan dibayar tidak dapat ditukar, dibatalkan, atau diuangkan kembali (non-refundable), kecuali acara dibatalkan oleh penyelenggara.',
+            'Penyelenggara berhak menolak masuk atau mengeluarkan pengunjung yang melanggar ketertiban, membawa barang terlarang, atau menggunakan tiket tidak sah.',
+            'Jadwal, susunan artis, dan ketentuan teknis acara dapat berubah sewaktu-waktu sesuai kebijakan penyelenggara.',
+        ];
     }
 }

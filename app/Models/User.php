@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PhoneNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,11 +20,15 @@ class User extends Authenticatable
         'username',
         'email',
         'whatsapp',
+        'identity_type',
+        'identity_number',
         'organization_name',
         'office_address',
         'eo_description',
         'password',
         'is_active',
+        'eo_status',
+        'eo_rejection_reason',
     ];
 
     protected $hidden = [
@@ -76,5 +81,34 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function isProfileComplete(): bool
+    {
+        return filled($this->name)
+            && filled($this->email)
+            && filled($this->whatsapp)
+            && PhoneNumber::isValid($this->whatsapp)
+            && filled($this->identity_type)
+            && filled($this->identity_number);
+    }
+
+    public function isApprovedOrganizer(): bool
+    {
+        if (! $this->hasRole('organizer')) {
+            return false;
+        }
+
+        return ($this->eo_status ?? 'approved') === 'approved';
+    }
+
+    public function isPendingOrganizer(): bool
+    {
+        return $this->hasRole('organizer') && $this->eo_status === 'pending';
+    }
+
+    public function isRejectedOrganizer(): bool
+    {
+        return $this->hasRole('organizer') && $this->eo_status === 'rejected';
     }
 }

@@ -4,7 +4,50 @@
         @include('customer.partials.profile-nav')
     </div>
 
-    <div class="mt-6 overflow-x-auto rounded-2xl border border-[#E2E7F5] bg-white shadow-sm">
+    {{-- Mobile Card List --}}
+    <div class="mt-6 space-y-3 md:hidden">
+        @forelse ($orders as $order)
+            @php $status = $order->effectiveStatus(); @endphp
+            <div class="rounded-2xl border border-[#E2E7F5] bg-white p-4 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-[#646B8A]">{{ $order->order_code }}</p>
+                        <p class="mt-0.5 truncate font-bold text-[#18184A]">{{ $order->concert->title }}</p>
+                    </div>
+                    @include('customer.partials.status-badge', ['status' => $status])
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E7F5] pt-3 text-xs text-[#646B8A]">
+                    <span>{{ $order->created_at->format('d M Y, H:i') }} &bull; {{ $order->tickets_count }} tiket</span>
+                    <span class="text-sm font-bold text-[#23238E]">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                    @if ($status === 'pending')
+                        <a href="{{ route('orders.payment', $order) }}" class="inline-flex min-h-[38px] items-center rounded-xl bg-[#23238E] px-3.5 py-1.5 text-xs font-semibold text-white">Bayar</a>
+                    @endif
+                    @if ($status === 'paid')
+                        <a href="{{ route('orders.eticket', $order) }}" class="inline-flex min-h-[38px] items-center rounded-xl bg-[#23238E] px-3.5 py-1.5 text-xs font-semibold text-white">E-Ticket</a>
+                    @endif
+                    <a href="{{ route('orders.show', $order) }}" class="inline-flex min-h-[38px] items-center rounded-xl border border-[#E2E7F5] px-3.5 py-1.5 text-xs font-semibold text-[#18184A]">Detail</a>
+                    @if ($status === 'expired')
+                        <form method="POST" action="{{ route('orders.destroy', $order) }}" class="inline" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa {{ $order->order_code }}?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="inline-flex min-h-[38px] items-center rounded-xl bg-[#FFE4E6] px-3.5 py-1.5 text-xs font-semibold text-[#BE123C]">Hapus</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="rounded-2xl border border-[#E2E7F5] bg-white px-4 py-10 text-center text-sm text-[#646B8A]">
+                Kamu belum punya pesanan. <a href="{{ route('home') }}" class="text-[#3C84D8] underline">Cari konser</a>
+            </div>
+        @endforelse
+    </div>
+
+    {{-- Desktop Table --}}
+    <div class="mt-6 hidden overflow-x-auto rounded-2xl border border-[#E2E7F5] bg-white shadow-sm md:block">
         <table class="min-w-full text-sm">
             <thead class="bg-[#F6F8FC] text-left text-xs uppercase tracking-wider text-[#646B8A]">
                 <tr>

@@ -27,6 +27,10 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'whatsapp' => '081234567890',
+            'identity_type' => 'KTP',
+            'identity_number' => '3201010101010001',
+            'eo_status' => 'approved',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),

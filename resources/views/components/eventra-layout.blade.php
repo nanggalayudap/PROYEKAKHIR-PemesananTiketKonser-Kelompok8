@@ -9,9 +9,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>[x-cloak]{display:none !important}</style>
 </head>
-<body class="min-h-screen bg-[#F6F8FC] text-[#18184A] antialiased selection:bg-[#23238E] selection:text-white">
+<body class="min-h-screen overflow-x-hidden bg-[#F6F8FC] text-[#18184A] antialiased selection:bg-[#23238E] selection:text-white">
     <header x-data="{ mobileOpen: false }" class="sticky top-0 z-30 border-b border-[#E2E7F5] bg-white/95 backdrop-blur print:hidden">
-        <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <nav class="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:px-12">
             {{-- Brand Logo & Slogan (Left) --}}
             <div class="flex flex-1 items-center">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5 transition-transform hover:scale-[1.02]">
@@ -139,7 +139,7 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-8">
+    <main class="w-full px-4 py-8 sm:px-6 lg:px-10 xl:px-12">
         @if (session('success'))
             <div class="mb-6 rounded-xl border border-[#15803D]/20 bg-[#DCFCE7] px-4 py-3 text-sm font-medium text-[#15803D] print:hidden">{{ session('success') }}</div>
         @endif

@@ -50,6 +50,36 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+
+        if ($user && $user->hasRole('organizer') && ! $user->isApprovedOrganizer()) {
+            $isRejected = $user->isRejectedOrganizer();
+            $reason = $user->eo_rejection_reason;
+
+            Auth::logout();
+            RateLimiter::clear($this->throttleKey());
+
+            $cpWhatsapp = config('eventra.admin_cp.whatsapp');
+            $cpEmail = config('eventra.admin_cp.email');
+
+            $message = $isRejected
+                ? 'Pendaftaran akun Event Organizer Anda ditolak'.($reason ? " ({$reason})" : '').". Silakan hubungi Admin ({$cpWhatsapp} / {$cpEmail})."
+                : "Akun Event Organizer Anda masih menunggu persetujuan (ACC) Admin. Silakan hubungi Contact Person Admin di WhatsApp {$cpWhatsapp} atau email {$cpEmail} untuk proses validasi.";
+
+            throw ValidationException::withMessages([
+                'email' => $message,
+            ]);
+        }
+
+        if ($user && ! $user->is_active) {
+            Auth::logout();
+            RateLimiter::clear($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi Admin EVENTRA.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

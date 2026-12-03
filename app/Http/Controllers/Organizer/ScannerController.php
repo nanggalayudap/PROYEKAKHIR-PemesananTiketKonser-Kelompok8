@@ -7,6 +7,8 @@ use App\Models\ScannerAccessCode;
 use App\Models\Ticket;
 use App\Models\TicketScan;
 use App\Models\User;
+use App\Rules\IndonesianPhoneNumber;
+use App\Support\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -67,7 +69,7 @@ class ScannerController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:50', 'unique:users,username'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'whatsapp' => ['nullable', 'string', 'max:25'],
+            'whatsapp' => ['nullable', 'string', 'max:25', new IndonesianPhoneNumber],
             'generate_code' => ['nullable', 'boolean'],
             'code_expires_at' => ['nullable', 'date', 'after:now'],
         ]);
@@ -81,7 +83,7 @@ class ScannerController extends Controller
                 'name' => $validated['name'],
                 'username' => $validated['username'],
                 'email' => $validated['email'],
-                'whatsapp' => $validated['whatsapp'] ?? null,
+                'whatsapp' => ! empty($validated['whatsapp']) ? PhoneNumber::normalize($validated['whatsapp']) : null,
                 'password' => Hash::make(Str::random(24)),
                 'is_active' => true,
             ]);
@@ -95,7 +97,7 @@ class ScannerController extends Controller
                     'organizer_id' => $organizerId,
                     'scanner_id' => $scanner->id,
                     'code' => $generatedCode,
-                    'label' => 'Kode ' . $scanner->name,
+                    'label' => 'Kode '.$scanner->name,
                     'is_active' => true,
                     'expires_at' => $validated['code_expires_at'] ?? null,
                 ]);
@@ -118,8 +120,12 @@ class ScannerController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:50', Rule::unique('users', 'username')->ignore($scanner->id)],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($scanner->id)],
-            'whatsapp' => ['nullable', 'string', 'max:25'],
+            'whatsapp' => ['nullable', 'string', 'max:25', new IndonesianPhoneNumber],
         ]);
+
+        if (! empty($validated['whatsapp'])) {
+            $validated['whatsapp'] = PhoneNumber::normalize($validated['whatsapp']);
+        }
 
         $scanner->update($validated);
 
@@ -207,7 +213,7 @@ class ScannerController extends Controller
     private function generateUniqueAccessCode(): string
     {
         do {
-            $code = 'SCN-' . strtoupper(Str::random(6));
+            $code = 'SCN-'.strtoupper(Str::random(6));
         } while (ScannerAccessCode::where('code', $code)->exists());
 
         return $code;

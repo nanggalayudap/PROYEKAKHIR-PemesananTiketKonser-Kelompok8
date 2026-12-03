@@ -35,6 +35,8 @@ Route::middleware(['auth', 'role:admin', 'can:access-admin'])
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::resource('users', AdminUserController::class)->except(['show']);
+        Route::patch('/users/{user}/approve-eo', [AdminUserController::class, 'approveOrganizer'])->name('users.approve-eo');
+        Route::patch('/users/{user}/reject-eo', [AdminUserController::class, 'rejectOrganizer'])->name('users.reject-eo');
 
         Route::get('/concerts', [AdminConcertController::class, 'index'])->name('concerts.index');
         Route::get('/concerts/{concert}', [AdminConcertController::class, 'show'])->name('concerts.show');

@@ -18,12 +18,23 @@ class CheckoutController extends Controller
     {
         abort_unless($concert->status === 'published' && $concert->event_date->isFuture(), 404);
 
+        $user = $request->user();
+        if (! $user || ! $user->isProfileComplete()) {
+            $request->session()->put('profile_redirect_to', route('concerts.show', $concert));
+
+            return redirect()
+                ->route('profile.edit')
+                ->with('profile_incomplete', 'Lengkapi data profil Anda (nama lengkap, nomor WhatsApp aktif 10–15 digit, tipe & nomor identitas) terlebih dahulu sebelum memesan tiket.');
+        }
+
         $data = $request->validate([
             'ticket_type_id' => ['required', 'integer'],
             'attendees' => ['required', 'array', 'min:1'],
             'attendees.*' => ['required', 'string', 'max:100'],
+            'agree_terms' => ['accepted'],
         ], [
             'attendees.*.required' => 'Nama pemegang tiket wajib diisi.',
+            'agree_terms.accepted' => 'Anda harus menyetujui Syarat & Ketentuan acara sebelum memesan tiket.',
         ]);
 
         $names = array_map('trim', $data['attendees']);

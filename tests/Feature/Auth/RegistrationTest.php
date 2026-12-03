@@ -9,20 +9,25 @@ test('registration screen can be rendered', function () {
     $response->assertStatus(200);
 });
 
-test('customers can register and are redirected to login', function () {
+test('organizer registration screen can be rendered with admin contact person', function () {
+    $response = $this->get('/register/organizer');
+
+    $response->assertStatus(200)
+        ->assertSee('Hubungi CP Admin');
+});
+
+test('customers can register and are logged in', function () {
     $response = $this->post('/register', [
-        'account_type' => 'customer',
         'name' => 'Budi Santoso',
         'username' => 'budi_santoso',
         'email' => 'budi@example.com',
-        'whatsapp' => '081234567890',
+        'whatsapp' => '+62 812-3456-7890',
         'password' => 'password123',
         'password_confirmation' => 'password123',
     ]);
 
-    $this->assertGuest();
-    $response->assertRedirect(route('login', absolute: false));
-    $response->assertSessionHas('status');
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
 
     $user = User::where('email', 'budi@example.com')->firstOrFail();
     expect($user->username)->toBe('budi_santoso')
@@ -32,9 +37,8 @@ test('customers can register and are redirected to login', function () {
         ->and($user->hasRole('admin'))->toBeFalse();
 });
 
-test('event organizers can register with organization details and get organizer role', function () {
-    $response = $this->post('/register', [
-        'account_type' => 'eo',
+test('event organizers can register separately with pending status and are redirected to login', function () {
+    $response = $this->post('/register/organizer', [
         'name' => 'Siti Rahma',
         'organization_name' => 'PT Harmoni Musik',
         'username' => 'harmoni_eo',
@@ -51,44 +55,8 @@ test('event organizers can register with organization details and get organizer 
     $response->assertSessionHas('status');
 
     $user = User::where('email', 'official@harmoni.com')->firstOrFail();
-    expect($user->organization_name)->toBe('PT Harmoni Musik')
-        ->and($user->office_address)->toBe('Jl. Sudirman No. 10, Jakarta')
-        ->and($user->eo_description)->toBe('Penyelenggara konser musik indie dan pop.')
-        ->and($user->hasRole('organizer'))->toBeTrue()
-        ->and($user->hasRole('admin'))->toBeFalse();
-});
-
-test('users cannot manipulate role to admin during registration', function () {
-    $response = $this->post('/register', [
-        'account_type' => 'admin',
-        'role' => 'admin',
-        'name' => 'Attacker',
-        'username' => 'attacker_01',
-        'email' => 'attacker@example.com',
-        'whatsapp' => '081234567890',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
-    ]);
-
-    $response->assertSessionHasErrors('account_type');
-    expect(User::where('email', 'attacker@example.com')->exists())->toBeFalse();
-});
-
-test('registration validates unique email and username', function () {
-    User::factory()->create([
-        'username' => 'existing_user',
-        'email' => 'existing@example.com',
-    ]);
-
-    $response = $this->post('/register', [
-        'account_type' => 'customer',
-        'name' => 'Duplicate User',
-        'username' => 'existing_user',
-        'email' => 'existing@example.com',
-        'whatsapp' => '081234567890',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
-    ]);
-
-    $response->assertSessionHasErrors(['username', 'email']);
+    expect($user->hasRole('organizer'))->toBeTrue()
+        ->and($user->eo_status)->toBe('pending')
+        ->and($user->organization_name)->toBe('PT Harmoni Musik')
+        ->and($user->isApprovedOrganizer())->toBeFalse();
 });

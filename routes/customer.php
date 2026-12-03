@@ -17,7 +17,7 @@ Route::view('/kebijakan-privasi', 'customer.privacy-policy')->name('privacy');
 Route::middleware(['auth', 'role:customer', 'can:access-customer'])->group(function () {
     Route::get('/customer/dashboard', [DashboardController::class, 'index'])->name('customer.dashboard');
     Route::post('/concerts/{concert:slug}/checkout', [CheckoutController::class, 'store'])
-        ->middleware('can:purchase-ticket')
+        ->middleware(['can:purchase-ticket', 'profile.complete'])
         ->name('checkout.store');
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
 

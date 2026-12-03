@@ -236,6 +236,7 @@ test('checkout sets 15 minute expiry and only expired orders can be deleted', fu
         ->post(route('checkout.store', $concert), [
             'ticket_type_id' => $ticketType->id,
             'attendees' => ['Budi'],
+            'agree_terms' => '1',
         ])
         ->assertRedirect();
 

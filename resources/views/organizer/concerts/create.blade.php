@@ -61,6 +61,11 @@
                 <textarea name="description" rows="5" required
                           class="w-full rounded-lg border border-[#E2E7F5] px-3 py-2 text-sm focus:border-[#3C84D8] focus:outline-none focus:ring-1 focus:ring-[#F5A4E3]">{{ old('description') }}</textarea>
             </div>
+            <div>
+                <label class="block text-sm font-medium text-[#18184A] mb-1">Syarat &amp; Ketentuan (opsional, 1 poin per baris)</label>
+                <textarea name="terms_and_conditions" rows="4" placeholder="Kosongkan untuk menggunakan Syarat &amp; Ketentuan standar Eventra"
+                          class="w-full rounded-lg border border-[#E2E7F5] px-3 py-2 text-sm focus:border-[#3C84D8] focus:outline-none focus:ring-1 focus:ring-[#F5A4E3]">{{ old('terms_and_conditions') }}</textarea>
+            </div>
             <button type="submit" class="w-full rounded-lg bg-[#23238E] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] hover:shadow">
                 Simpan & Lanjut Atur Kategori Tiket
             </button>

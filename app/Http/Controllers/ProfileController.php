@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Support\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -16,6 +18,11 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $redirectTo = $request->query('redirect_to');
+        if (is_string($redirectTo) && (Str::startsWith($redirectTo, '/') || Str::startsWith($redirectTo, url('/')))) {
+            $request->session()->put('profile_redirect_to', $redirectTo);
+        }
+
         return view('profile.edit', [
             'user' => $request->user(),
         ]);
@@ -26,13 +33,27 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $validated = $request->validated();
+        $validated['whatsapp'] = PhoneNumber::normalize($validated['whatsapp']);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $user = $request->user();
+        $user->fill($validated);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
+
+        $redirectTo = $request->session()->pull('profile_redirect_to');
+        if (
+            is_string($redirectTo)
+            && $user->isProfileComplete()
+            && (Str::startsWith($redirectTo, '/') || Str::startsWith($redirectTo, url('/')))
+        ) {
+            return Redirect::to($redirectTo)
+                ->with('success', 'Profil berhasil dilengkapi. Silakan lanjutkan pemesanan tiket Anda.');
+        }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Rules\IndonesianPhoneNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,27 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'whatsapp' => ['required', 'string', 'max:25', new IndonesianPhoneNumber],
+            'identity_type' => ['required', 'string', Rule::in(['KTP', 'SIM', 'Paspor', 'Kartu Pelajar'])],
+            'identity_number' => ['required', 'string', 'min:5', 'max:50', 'regex:/^[A-Za-z0-9\-\s]+$/'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'whatsapp.required' => 'Nomor WhatsApp / telepon wajib diisi.',
+            'identity_type.required' => 'Tipe identitas wajib dipilih.',
+            'identity_type.in' => 'Tipe identitas harus KTP, SIM, Paspor, atau Kartu Pelajar.',
+            'identity_number.required' => 'Nomor identitas wajib diisi.',
+            'identity_number.min' => 'Nomor identitas minimal 5 karakter.',
+            'identity_number.regex' => 'Nomor identitas hanya boleh berisi huruf, angka, spasi, atau tanda hubung.',
         ];
     }
 }
