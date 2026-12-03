@@ -1,5 +1,5 @@
 <x-eventra-layout title="Pembayaran">
-    <div class="mx-auto max-w-2xl">
+    <div class="w-full">
         <h1 class="text-2xl font-bold tracking-tight text-[#23238E]">Pembayaran Pesanan {{ $order->order_code }}</h1>
         <p class="mt-1 text-[#646B8A]">{{ $order->concert->title }}</p>
 
@@ -17,7 +17,7 @@
              }" x-init="tick(); setInterval(() => tick(), 1000)">
             <template x-if="!expired">
                 <p>
-                    Selesaikan pembayaran dalam <strong>15 menit</strong> sebelum <strong>{{ $order->expires_at->format('d M Y, H:i') }}</strong>
+                    Selesaikan pembayaran dalam <strong>15 menit</strong> sebelum <strong>{{ $order->expires_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</strong>
                     (sisa waktu <strong x-text="left"></strong>). Lewat batas ini pesanan dibatalkan otomatis.
                 </p>
             </template>

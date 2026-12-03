@@ -1,6 +1,6 @@
 @php $status = $order->effectiveStatus(); @endphp
 <x-eventra-layout :title="'Pesanan ' . $order->order_code">
-    <div class="mx-auto max-w-2xl">
+    <div class="w-full">
         <a href="{{ route('orders.index') }}" class="text-sm text-[#3C84D8] hover:underline">Pesanan Saya</a>
 
         <div class="mt-4 flex items-start justify-between gap-4">
@@ -13,7 +13,7 @@
 
         <div class="mt-6 rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm text-sm">
             @if ($status === 'pending')
-                <p>Pesanan menunggu pembayaran sampai {{ $order->expires_at->format('d M Y, H:i') }}.</p>
+                <p>Pesanan menunggu pembayaran sampai {{ $order->expires_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB.</p>
                 @can('pay', $order)
                     <div class="mt-3 flex flex-wrap items-center gap-2.5"
                          x-data="{

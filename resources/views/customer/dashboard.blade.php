@@ -32,7 +32,7 @@
                         <p class="font-bold text-[#9A4D00]">Menunggu Pembayaran &middot; {{ $pending->order_code }}</p>
                         <p class="text-xs text-[#18184A]">
                             {{ $pending->concert->title }} &middot; {{ $pending->tickets_count }} tiket &middot;
-                            Berakhir pukul <strong>{{ $pending->expires_at->format('H:i') }} WIB</strong>
+                            Berakhir pukul <strong>{{ $pending->expires_at->timezone('Asia/Jakarta')->format('H:i') }} WIB</strong>
                         </p>
                     </div>
                     <a href="{{ route('orders.payment', $pending) }}"

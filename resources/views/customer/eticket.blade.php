@@ -1,5 +1,5 @@
 <x-eventra-layout title="E-Ticket">
-    <div class="mx-auto max-w-2xl">
+    <div class="w-full">
         <div class="flex items-center justify-between print:hidden">
             <a href="{{ route('orders.show', $order) }}" class="text-sm font-medium text-[#3C84D8] hover:underline">Detail pesanan</a>
             <button onclick="window.print()" class="rounded-xl bg-[#23238E] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] hover:shadow">Cetak / simpan PDF</button>
@@ -19,7 +19,7 @@
                             <div><dt class="text-[#646B8A]">Lokasi</dt><dd class="font-medium">{{ $order->concert->venue }}, {{ $order->concert->city }}</dd></div>
                             @if ($ticket->is_checked_in)
                                 <div class="inline-block rounded-full bg-[#FFE4E6] px-2.5 py-0.5 text-xs font-semibold text-[#BE123C]">
-                                    Sudah Check-In ({{ $ticket->checked_in_at?->format('d M Y, H:i') }})
+                                    Sudah Check-In ({{ $ticket->checked_in_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB)
                                 </div>
                             @else
                                 <div class="inline-block rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#15803D]">
