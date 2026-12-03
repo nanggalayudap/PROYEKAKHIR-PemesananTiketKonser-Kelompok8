@@ -32,9 +32,9 @@
                         </a>
                     </div>
                 </div>
-                @if ($featured->banner)
+                @if ($featured->bannerUrl())
                     <div class="overflow-hidden">
-                        <img src="{{ asset('storage/' . $featured->banner) }}" alt="{{ $featured->title }}" class="h-full min-h-60 w-full object-cover transition-transform duration-500 hover:scale-105">
+                        <img src="{{ $featured->bannerUrl() }}" alt="{{ $featured->title }}" class="h-full min-h-60 w-full object-cover transition-transform duration-500 hover:scale-105">
                     </div>
                 @endif
             </div>

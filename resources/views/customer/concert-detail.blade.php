@@ -13,8 +13,8 @@
 
     <div class="mt-4 grid gap-8 lg:grid-cols-3">
         <div class="lg:col-span-2">
-            @if ($concert->banner)
-                <img src="{{ asset('storage/' . $concert->banner) }}" alt="{{ $concert->title }}" class="h-72 w-full rounded-lg object-cover">
+            @if ($concert->bannerUrl())
+                <img src="{{ $concert->bannerUrl() }}" alt="{{ $concert->title }}" class="h-72 w-full rounded-lg object-cover">
             @else
                 <div class="flex h-72 items-center justify-center rounded-lg bg-[#23238E] px-6 text-center text-3xl font-bold text-white">{{ $concert->title }}</div>
             @endif

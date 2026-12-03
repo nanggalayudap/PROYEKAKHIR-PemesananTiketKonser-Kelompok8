@@ -31,8 +31,8 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-[#18184A] mb-1">Ganti Poster / Banner <span class="text-[#646B8A]">(kosongkan jika tetap)</span></label>
-                @if ($concert->banner)
-                    <img src="{{ asset('storage/' . $concert->banner) }}" alt="Banner saat ini" class="mb-2 h-32 rounded-lg object-cover">
+                @if ($concert->bannerUrl())
+                    <img src="{{ $concert->bannerUrl() }}" alt="Banner saat ini" class="mb-2 h-32 rounded-lg object-cover">
                 @endif
                 <input type="file" name="banner" accept="image/*"
                        class="w-full text-sm text-[#646B8A] file:mr-3 file:rounded-lg file:border-0 file:bg-[#E0EEFF] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#23238E] hover:file:bg-[#FCE2C1]">

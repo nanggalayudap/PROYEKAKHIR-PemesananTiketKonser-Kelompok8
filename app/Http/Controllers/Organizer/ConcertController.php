@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Concert;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -44,13 +45,13 @@ class ConcertController extends Controller
 
         $bannerPath = null;
         if ($request->hasFile('banner')) {
-            $bannerPath = $request->file('banner')->store('banners', 'public');
+            $bannerPath = $this->encodeBannerDataUrl($request->file('banner'));
         }
 
         $concert = Concert::create([
             'user_id' => Auth::id(),
             'title' => $validated['title'],
-            'slug' => Str::slug($validated['title']) . '-' . Str::lower(Str::random(5)),
+            'slug' => Str::slug($validated['title']).'-'.Str::lower(Str::random(5)),
             'genre' => $validated['genre'] ?? null,
             'banner' => $bannerPath,
             'lineup' => $validated['lineup'],
@@ -106,10 +107,8 @@ class ConcertController extends Controller
         ];
 
         if ($request->hasFile('banner')) {
-            if ($concert->banner) {
-                Storage::disk('public')->delete($concert->banner);
-            }
-            $dataUpdate['banner'] = $request->file('banner')->store('banners', 'public');
+            $this->deleteLegacyBanner($concert->banner);
+            $dataUpdate['banner'] = $this->encodeBannerDataUrl($request->file('banner'));
         }
 
         $concert->update($dataUpdate);
@@ -127,13 +126,31 @@ class ConcertController extends Controller
                 ->with('error', 'Konser tidak dapat dihapus karena sudah memiliki transaksi tiket.');
         }
 
-        if ($concert->banner) {
-            Storage::disk('public')->delete($concert->banner);
-        }
+        $this->deleteLegacyBanner($concert->banner);
 
         $concert->delete();
 
         return redirect()->route('organizer.concerts.index')
             ->with('success', 'Konser berhasil dihapus.');
+    }
+
+    private function encodeBannerDataUrl(UploadedFile $file): string
+    {
+        $mime = $file->getMimeType() ?: 'image/jpeg';
+
+        return 'data:'.$mime.';base64,'.base64_encode($file->get());
+    }
+
+    private function deleteLegacyBanner(?string $banner): void
+    {
+        if (empty($banner) || Str::startsWith($banner, ['data:', 'http://', 'https://'])) {
+            return;
+        }
+
+        try {
+            Storage::disk('public')->delete($banner);
+        } catch (\Throwable) {
+            // Abaikan error filesystem read-only saat menghapus file lama.
+        }
     }
 }

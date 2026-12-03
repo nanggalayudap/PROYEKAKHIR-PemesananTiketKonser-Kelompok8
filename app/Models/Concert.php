@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Concert extends Model
 {
@@ -48,5 +49,18 @@ class Concert extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function bannerUrl(): ?string
+    {
+        if (empty($this->banner)) {
+            return null;
+        }
+
+        if (Str::startsWith($this->banner, ['data:', 'http://', 'https://'])) {
+            return $this->banner;
+        }
+
+        return asset('storage/'.$this->banner);
     }
 }

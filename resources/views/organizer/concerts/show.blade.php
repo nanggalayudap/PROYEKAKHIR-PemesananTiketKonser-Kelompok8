@@ -9,8 +9,8 @@
 
         {{-- Info utama --}}
         <div class="lg:col-span-2 space-y-6">
-            @if ($concert->banner)
-                <img src="{{ asset('storage/' . $concert->banner) }}" alt="{{ $concert->title }}" class="h-56 w-full rounded-xl object-cover">
+            @if ($concert->bannerUrl())
+                <img src="{{ $concert->bannerUrl() }}" alt="{{ $concert->title }}" class="h-56 w-full rounded-xl object-cover">
             @else
                 <div class="flex h-56 items-center justify-center rounded-xl bg-[#23238E] text-2xl font-bold text-white">{{ $concert->title }}</div>
             @endif

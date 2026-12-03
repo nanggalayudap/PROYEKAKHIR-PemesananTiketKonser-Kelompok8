@@ -2,8 +2,8 @@
 <a href="{{ route('concerts.show', $concert) }}"
    class="group flex flex-col overflow-hidden rounded-2xl border border-[#E2E7F5] bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#3C84D8] hover:shadow-md">
     <div class="overflow-hidden">
-        @if ($concert->banner)
-            <img src="{{ asset('storage/' . $concert->banner) }}" alt="{{ $concert->title }}"
+        @if ($concert->bannerUrl())
+            <img src="{{ $concert->bannerUrl() }}" alt="{{ $concert->title }}"
                  class="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-105">
         @else
             <div class="flex h-44 items-center justify-center bg-[#23238E] px-4 text-center text-lg font-semibold text-white transition-colors duration-200 group-hover:bg-[#3C84D8]">
