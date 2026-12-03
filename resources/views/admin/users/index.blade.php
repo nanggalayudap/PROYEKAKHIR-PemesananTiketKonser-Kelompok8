@@ -58,6 +58,9 @@
                             @if ($user->whatsapp)
                                 <p class="text-xs">{{ $user->whatsapp }}</p>
                             @endif
+                            @if ($user->identity_type || $user->identity_number)
+                                <p class="text-xs text-[#18184A]">{{ $user->identity_type ?? 'ID' }}: {{ $user->identity_number ?? '-' }}</p>
+                            @endif
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex flex-wrap items-center gap-1.5">

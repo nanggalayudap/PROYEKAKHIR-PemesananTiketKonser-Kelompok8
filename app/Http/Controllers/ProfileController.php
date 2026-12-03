@@ -37,12 +37,10 @@ class ProfileController extends Controller
         $validated = $request->validated();
         $validated['whatsapp'] = PhoneNumber::normalize($validated['whatsapp']);
 
-        if (! Schema::hasColumn('users', 'identity_type')) {
-            unset($validated['identity_type']);
-        }
+        $hasIdentityColumns = Schema::hasColumn('users', 'identity_type') && Schema::hasColumn('users', 'identity_number');
 
-        if (! Schema::hasColumn('users', 'identity_number')) {
-            unset($validated['identity_number']);
+        if (! $hasIdentityColumns) {
+            unset($validated['identity_type'], $validated['identity_number']);
         }
 
         $user = $request->user();
@@ -53,6 +51,13 @@ class ProfileController extends Controller
         }
 
         $user->save();
+
+        if (! $hasIdentityColumns) {
+            return Redirect::route('profile.edit')->with(
+                'error',
+                'Data nama/email/WhatsApp tersimpan, tetapi kolom tipe & nomor identitas belum tersedia di database. Jalankan migrasi SQL di Supabase terlebih dahulu.'
+            );
+        }
 
         $redirectTo = $request->session()->pull('profile_redirect_to');
         if (

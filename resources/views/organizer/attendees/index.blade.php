@@ -108,6 +108,19 @@
                             <td class="px-4 py-3">
                                 <p class="font-semibold text-[#18184A]">{{ $ticket->attendee_name }}</p>
                                 <p class="text-xs text-[#646B8A]">{{ $ticket->order->user->name ?? '-' }} &middot; {{ $ticket->order->user->email ?? '-' }}</p>
+                                @if ($ticket->order->user?->whatsapp || $ticket->order->user?->identity_number)
+                                    <p class="mt-0.5 text-[11px] text-[#646B8A]">
+                                        @if ($ticket->order->user?->whatsapp)
+                                            WA: {{ $ticket->order->user->whatsapp }}
+                                        @endif
+                                        @if ($ticket->order->user?->whatsapp && $ticket->order->user?->identity_number)
+                                            &middot;
+                                        @endif
+                                        @if ($ticket->order->user?->identity_number)
+                                            {{ $ticket->order->user->identity_type ?? 'ID' }}: {{ $ticket->order->user->identity_number }}
+                                        @endif
+                                    </p>
+                                @endif
                             </td>
                             <td class="px-4 py-3">
                                 <p class="font-medium text-[#18184A]">{{ $ticket->order->concert->title ?? '-' }}</p>
