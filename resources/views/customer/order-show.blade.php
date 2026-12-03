@@ -107,7 +107,11 @@
                                 </button>
                             </div>
                             <img src="{{ $order->identityCardUrl() }}" alt="Kartu Identitas Pemesan"
+                                 onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
                                  class="max-h-[75vh] w-full rounded-xl border border-[#E2E7F5] object-contain">
+                            <p class="hidden rounded-xl border border-[#E2E7F5] bg-[#F6F8FC] p-4 text-center text-xs text-[#646B8A]">
+                                Gambar identitas tidak tersedia (transaksi lama sebelum penyimpanan database aktif).
+                            </p>
                         </div>
                     </div>
                 </div>

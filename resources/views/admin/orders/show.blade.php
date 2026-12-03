@@ -88,7 +88,12 @@
                 @if ($order->identityCardUrl())
                     <div class="h-fit rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm">
                         <h2 class="font-semibold mb-3">Identitas Pembeli</h2>
-                        <img src="{{ $order->identityCardUrl() }}" alt="Identitas Pembeli" class="w-full rounded-lg border border-[#E2E7F5] object-contain">
+                        <img src="{{ $order->identityCardUrl() }}" alt="Identitas Pembeli"
+                             onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                             class="w-full rounded-lg border border-[#E2E7F5] object-contain">
+                        <p class="hidden rounded-lg border border-[#E2E7F5] bg-[#F6F8FC] p-3 text-center text-xs text-[#646B8A]">
+                            Gambar identitas tidak tersedia (transaksi lama).
+                        </p>
                     </div>
                 @endif
             </aside>
