@@ -97,7 +97,7 @@
                             return;
                         }
 
-                        this.statusMsg = 'Pembayaran masih berstatus menunggu (pending). Jika sudah menyelesaikan pembayaran, tunggu beberapa detik lalu klik Cek Status Pembayaran.';
+                        this.statusMsg = 'Pembayaran masih berstatus menunggu (pending). Silakan selesaikan pembayaran melalui tombol Bayar Sekarang.';
                     } catch {
                         this.errorMsg = 'Gagal memeriksa status pembayaran ke server.';
                     } finally {
@@ -249,24 +249,14 @@
                 <div class="mt-4 rounded-xl border border-[#3C84D8]/30 bg-[#E0EEFF] px-4 py-2.5 text-xs font-medium text-[#23238E]" x-text="statusMsg"></div>
             </template>
 
-            <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
+            <div class="mt-4">
                 <button
                     type="button"
                     @click="payNow()"
                     :disabled="loading || checking || !canPay"
-                    class="flex-1 rounded-xl bg-[#23238E] px-4 py-3 text-sm font-bold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                    class="w-full rounded-xl bg-[#23238E] px-4 py-3 text-sm font-bold text-white shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#3C84D8] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                     <span x-text="loading ? 'Mempersiapkan Pembayaran...' : 'Bayar Sekarang'"></span>
-                </button>
-                <button
-                    type="button"
-                    x-show="hasMidtransOrder"
-                    x-cloak
-                    @click="syncStatus(false)"
-                    :disabled="loading || checking"
-                    class="rounded-xl border border-[#23238E] bg-white px-4 py-3 text-sm font-bold text-[#23238E] transition hover:bg-[#E0EEFF] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                    <span x-text="checking ? 'Mengecek Status...' : 'Cek Status Pembayaran'"></span>
                 </button>
             </div>
         </div>

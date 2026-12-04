@@ -8,7 +8,7 @@
     </div>
 
     {{-- Ringkasan Statistik --}}
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
         <a href="#tiket-aktif" class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C84D8] hover:shadow-md">
             <p class="text-3xl font-bold text-[#23238E]">{{ $stats['tickets'] }}</p>
             <p class="text-sm text-[#646B8A]">Tiket aktif</p>
@@ -16,10 +16,6 @@
         <a href="{{ route('orders.index') }}" class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C84D8] hover:shadow-md">
             <p class="text-3xl font-bold text-[#9A4D00]">{{ $stats['pending'] }}</p>
             <p class="text-sm text-[#646B8A]">Menunggu pembayaran (15 menit)</p>
-        </a>
-        <a href="{{ route('orders.index') }}" class="rounded-2xl border border-[#E2E7F5] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3C84D8] hover:shadow-md">
-            <p class="text-3xl font-bold text-[#23238E]">{{ $stats['waiting'] }}</p>
-            <p class="text-sm text-[#646B8A]">Menunggu verifikasi</p>
         </a>
     </div>
 
