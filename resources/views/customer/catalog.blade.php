@@ -1,5 +1,5 @@
 <x-eventra-layout title="Daftar Konser">
-    <h1 class="text-3xl font-bold tracking-tight text-[#23238E]">Daftar Konser</h1>
+    <h1 class="text-2xl font-bold tracking-tight text-[#23238E] sm:text-3xl">Daftar Konser</h1>
 
     @if ($errors->any())
         <div class="mt-4 rounded bg-[#FFE4E6] p-3 text-sm text-[#BE123C]">
@@ -20,7 +20,7 @@
         </select>
     </form>
 
-    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-4 lg:gap-6">
         @forelse ($concerts as $concert)
             @include('customer.partials.concert-card', ['concert' => $concert])
         @empty
