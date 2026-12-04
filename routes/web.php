@@ -24,11 +24,11 @@ Route::get('/dashboard', function () {
     }
 
     return redirect()->route('home');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'prevent-back'])->name('dashboard');
 
 // admin
 
-Route::middleware(['auth', 'role:admin', 'can:access-admin'])
+Route::middleware(['auth', 'role:admin', 'can:access-admin', 'prevent-back'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -46,7 +46,7 @@ Route::middleware(['auth', 'role:admin', 'can:access-admin'])
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
     });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

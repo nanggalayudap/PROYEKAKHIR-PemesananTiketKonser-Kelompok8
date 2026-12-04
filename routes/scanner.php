@@ -3,7 +3,7 @@
 use App\Http\Controllers\Scanner\ScanController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'role:scanner', 'scanner.active', 'can:access-scanner'])
+Route::middleware(['auth', 'role:scanner', 'scanner.active', 'can:access-scanner', 'prevent-back'])
     ->prefix('scanner')
     ->name('scanner.')
     ->group(function () {

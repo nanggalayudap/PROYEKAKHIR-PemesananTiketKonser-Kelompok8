@@ -14,7 +14,7 @@ Route::get('/concerts/{concert:slug}', [CatalogController::class, 'show'])->name
 Route::view('/tentang-kami', 'customer.about')->name('about');
 Route::view('/kebijakan-privasi', 'customer.privacy-policy')->name('privacy');
 
-Route::middleware(['auth', 'role:customer', 'can:access-customer'])->group(function () {
+Route::middleware(['auth', 'role:customer', 'can:access-customer', 'prevent-back'])->group(function () {
     Route::get('/customer/dashboard', [DashboardController::class, 'index'])->name('customer.dashboard');
     Route::post('/concerts/{concert:slug}/checkout', [CheckoutController::class, 'store'])
         ->middleware(['can:purchase-ticket', 'profile.complete', 'throttle:20,1'])

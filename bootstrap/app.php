@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureCustomerProfileComplete;
 use App\Http\Middleware\EnsureOrganizerApproved;
 use App\Http\Middleware\EnsureScannerIsActive;
+use App\Http\Middleware\PreventBackHistory;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->trustProxies(at: '*');
         $middleware->append(SecurityHeaders::class);
 
         $middleware->validateCsrfTokens(except: [
@@ -31,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'scanner.active' => EnsureScannerIsActive::class,
             'organizer.approved' => EnsureOrganizerApproved::class,
             'profile.complete' => EnsureCustomerProfileComplete::class,
+            'prevent-back' => PreventBackHistory::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -77,11 +78,16 @@ class ScannerSessionController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        $recallerCookie = Auth::guard('web')->getRecallerName();
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('scanner.login');
+        return redirect()
+            ->route('scanner.login')
+            ->withCookie(Cookie::forget(config('session.cookie')))
+            ->withCookie(Cookie::forget($recallerCookie));
     }
 }
