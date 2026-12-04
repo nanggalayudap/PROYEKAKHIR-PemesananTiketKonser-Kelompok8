@@ -166,9 +166,16 @@ Aplikasi ini memiliki **4 peran utama** dengan pemisahan hak akses (*Role-Based 
 
 ---
 
-## Informasi Developer
+## Informasi Developer & Anggota Project
 
-- **Developer / Maintainer:** `nanggalayudap`
-- **Instagram:** [@anggaayudapp](https://www.instagram.com/anggaayudapp)
+Project ini dikerjakan oleh tiga orang anggota dengan pembagian tugas per modul agar beban kerja seimbang dan setiap anggota bertanggung jawab penuh atas bagiannya:
+
+| Nama | NIM | Peran & Modul |
+| :--- | :--- | :--- |
+| **NANGGALA YUDA PRATAMA** | `250441100081` | Fondasi Sistem, Integrasi API & Modul Admin |
+| **ZAINUL HASAN** | `250441100066` | Modul Event Organizer |
+| **ROFIKOTUL KAMALIYA** | `250441100143` | Modul Customer & E-Ticket |
+
+- **Kontak Maintainer:** [@anggaayudapp](https://www.instagram.com/anggaayudapp)
 - **Kontak Admin EVENTRA:** `admin@eventra.com` | [WhatsApp Official](https://wa.me/qr/TFGIBOFRI5GGM1)
 
