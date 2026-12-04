@@ -39,7 +39,10 @@
                                 <a href="{{ route('organizer.concerts.show', $concert) }}" class="text-[#646B8A] hover:underline">Detail</a>
                                 <a href="{{ route('organizer.concerts.edit', $concert) }}" class="text-[#646B8A] hover:underline">Edit</a>
                                 <form action="{{ route('organizer.concerts.destroy', $concert) }}" method="POST"
-                                      onsubmit="return confirm('Yakin ingin menghapus konser {{ addslashes($concert->title) }}?')">
+                                      data-confirm="Konser {{ $concert->title }} akan dihapus permanen."
+                                      data-confirm-title="Hapus Konser"
+                                      data-confirm-btn="Ya, Hapus"
+                                      data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-[#BE123C] hover:underline">Hapus</button>

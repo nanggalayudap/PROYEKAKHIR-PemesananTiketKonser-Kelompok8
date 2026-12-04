@@ -82,7 +82,9 @@
                             <div class="flex flex-wrap justify-end gap-2">
                                 @if ($user->hasRole('organizer') && ! $user->isApprovedOrganizer())
                                     <form action="{{ route('admin.users.approve-eo', $user) }}" method="POST"
-                                          onsubmit="return confirm('Setujui (ACC) akun Event Organizer {{ addslashes($user->name) }}?')">
+                                          data-confirm="Akun Event Organizer {{ $user->name }} akan diaktifkan dan diizinkan membuat konser."
+                                          data-confirm-title="Setujui (ACC) Event Organizer"
+                                          data-confirm-btn="Ya, ACC EO">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="rounded-md bg-[#15803D] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#166534]">ACC EO</button>
@@ -91,7 +93,10 @@
 
                                 @if ($user->hasRole('organizer') && $user->isPendingOrganizer())
                                     <form action="{{ route('admin.users.reject-eo', $user) }}" method="POST"
-                                          onsubmit="return confirm('Tolak pendaftaran Event Organizer {{ addslashes($user->name) }}?')">
+                                          data-confirm="Pendaftaran Event Organizer {{ $user->name }} akan ditolak."
+                                          data-confirm-title="Tolak Event Organizer"
+                                          data-confirm-btn="Ya, Tolak"
+                                          data-confirm-variant="danger">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="rounded-md bg-[#FFE4E6] px-2.5 py-1 text-xs font-semibold text-[#BE123C] hover:bg-rose-200">Tolak EO</button>
@@ -100,7 +105,10 @@
 
                                 <a href="{{ route('admin.users.edit', $user) }}" class="text-[#3C84D8] hover:underline">Edit</a>
                                 <form action="{{ route('admin.users.destroy', $user) }}" method="POST"
-                                      onsubmit="return confirm('Yakin ingin menghapus akun {{ addslashes($user->name) }}?')">
+                                      data-confirm="Akun {{ $user->name }} akan dihapus permanen dari sistem."
+                                      data-confirm-title="Hapus Akun Pengguna"
+                                      data-confirm-btn="Ya, Hapus"
+                                      data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-[#BE123C] hover:underline">Hapus</button>

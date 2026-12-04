@@ -151,5 +151,6 @@
     </main>
 
     <x-footer />
+    <x-confirm-modal />
 </body>
 </html>

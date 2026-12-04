@@ -31,7 +31,11 @@
                     @endif
                     <a href="{{ route('orders.show', $order) }}" class="inline-flex min-h-[38px] items-center rounded-xl border border-[#E2E7F5] px-3.5 py-1.5 text-xs font-semibold text-[#18184A]">Detail</a>
                     @if ($status === 'expired')
-                        <form method="POST" action="{{ route('orders.destroy', $order) }}" class="inline" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa {{ $order->order_code }}?')">
+                        <form method="POST" action="{{ route('orders.destroy', $order) }}" class="inline"
+      data-confirm="Riwayat pesanan kedaluwarsa {{ $order->order_code }} akan dihapus permanen."
+      data-confirm-title="Hapus Riwayat Pesanan"
+      data-confirm-btn="Ya, Hapus"
+      data-confirm-variant="danger">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="inline-flex min-h-[38px] items-center rounded-xl bg-[#FFE4E6] px-3.5 py-1.5 text-xs font-semibold text-[#BE123C]">Hapus</button>
@@ -79,7 +83,11 @@
                             @endif
                             <a href="{{ route('orders.show', $order) }}" class="text-[#646B8A] hover:underline">Detail</a>
                             @if ($status === 'expired')
-                                <form method="POST" action="{{ route('orders.destroy', $order) }}" class="inline" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa {{ $order->order_code }}?')">
+                                <form method="POST" action="{{ route('orders.destroy', $order) }}" class="inline"
+      data-confirm="Riwayat pesanan kedaluwarsa {{ $order->order_code }} akan dihapus permanen."
+      data-confirm-title="Hapus Riwayat Pesanan"
+      data-confirm-btn="Ya, Hapus"
+      data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="font-semibold text-[#BE123C] hover:underline">Hapus</button>

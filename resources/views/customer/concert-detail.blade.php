@@ -80,7 +80,10 @@
                     <p class="mt-4 rounded-xl bg-[#F6F8FC] p-3 text-sm">Semua tiket untuk konser ini sudah habis.</p>
                 @else
                     <form method="POST" action="{{ route('checkout.store', $concert) }}"
-                          onsubmit="return confirm('Konfirmasi pemesanan tiket ini? Pastikan data pemegang tiket dan Syarat & Ketentuan sudah sesuai.')"
+                          data-confirm="Pastikan nama pemegang tiket sudah sesuai identitas asli (KTP/SIM/Paspor) dan Anda telah menyetujui Syarat & Ketentuan acara."
+                          data-confirm-title="Konfirmasi Pemesanan Tiket"
+                          data-confirm-btn="Ya, Pesan Sekarang"
+                          :data-confirm-summary="(type ? type.name : '') + ' × ' + qty + ' tiket — Total ' + rupiah(total)"
                           x-data="{
                               types: @js($types),
                               typeId: {{ $firstAvailable }},

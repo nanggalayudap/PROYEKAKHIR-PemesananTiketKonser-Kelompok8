@@ -68,7 +68,11 @@
                 <div class="mt-3 flex flex-wrap items-center gap-3">
                     <a href="{{ route('concerts.show', $order->concert) }}" class="inline-block rounded-xl bg-[#23238E] px-4 py-2 font-semibold text-white transition hover:bg-[#3C84D8]">Buat pesanan baru</a>
                     @can('delete', $order)
-                        <form method="POST" action="{{ route('orders.destroy', $order) }}" onsubmit="return confirm('Hapus riwayat pesanan kedaluwarsa ini?')">
+                        <form method="POST" action="{{ route('orders.destroy', $order) }}"
+                              data-confirm="Riwayat pesanan kedaluwarsa ini akan dihapus permanen."
+                              data-confirm-title="Hapus Riwayat Pesanan"
+                              data-confirm-btn="Ya, Hapus"
+                              data-confirm-variant="danger">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="rounded-xl bg-[#FFE4E6] px-4 py-2 font-bold text-[#BE123C] transition hover:bg-[#BE123C] hover:text-white">
