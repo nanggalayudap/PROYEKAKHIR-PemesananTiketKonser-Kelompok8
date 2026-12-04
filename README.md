@@ -1,58 +1,174 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# EVENTRA — Platform Pemesanan Tiket Konser Digital
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**EVENTRA** adalah aplikasi web berbasis **Laravel** untuk manajemen acara dan pemesanan tiket konser digital secara *end-to-end*. Platform ini menghubungkan penyelenggara acara (**Event Organizer**), pengelola platform (**Admin**), petugas gerbang (**Scanner**), dan pembeli tiket (**Customer**) dalam satu alur yang terintegrasi, aman, dan responsif.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tentang Aplikasi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+EVENTRA dirancang untuk menyederhanakan proses publikasi konser hingga validasi tiket di lokasi acara:
+- **Eksplorasi & Detail Konser:** Pengguna dapat menjelajahi katalog konser, melihat *line-up*, jadwal, lokasi, harga kategori tiket, serta membaca **Syarat & Ketentuan (S&K)** acara.
+- **Pemesanan & Pembayaran Instan:** Sistem mengunci kuota tiket secara aman di database (`lockForUpdate`), membuat pesanan dengan batas waktu pembayaran **15 menit** (countdown real-time), dan terhubung dengan **Midtrans Snap** untuk pembayaran instan.
+- **E-Ticket & QR Code:** Setelah pembayaran berstatus **Lunas**, E-Ticket lengkap dengan QR Code unik otomatis diterbitkan dan siap dicetak atau disimpan sebagai PDF.
+- **Validasi Check-In Gate:** Petugas **Scanner** dapat memindai QR Code atau memasukkan kode tiket secara langsung untuk memverifikasi keabsahan tiket di pintu masuk acara (mencegah pemakaian ulang tiket).
+- **Kurasi & Persetujuan Admin:** Pendaftaran **Event Organizer** dan publikasi konser baru harus melewati proses validasi dan persetujuan (**ACC**) Admin terlebih dahulu demi menjaga keamanan dan kualitas acara.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Peran (Role) & Akun Demo
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Aplikasi ini memiliki **4 peran utama** dengan pemisahan hak akses (*Role-Based Access Control*):
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Role | Email | Password | Deskripsi & Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@eventra.com` | `password123` | Mengelola pengguna, menyetujui/menolak pendaftaran EO (`ACC EO`), memoderasi konser (`Published` / `Rejected`), serta memantau transaksi dan pendapatan per konser. |
+| **Event Organizer (EO)** | `eo@eventra.com` | `password123` | Mengelola konser & kategori/kuota tiket, memantau daftar penonton & pendapatan per konser, melihat identitas penonton, melakukan check-in gate, serta mengelola akun & kode akses **Scanner**. |
+| **Customer** | `customer@eventra.com` | `password123` | Melengkapi profil & identitas, memesan tiket konser, menyelesaikan pembayaran dalam 15 menit, melihat riwayat transaksi, dan mengakses E-Ticket QR Code. |
+| **Scanner** | *(dibuat oleh EO)* | *(login via kode akses)* | Petugas lapangan yang masuk melalui `/scanner/login` menggunakan kredensial dan kode akses dari EO untuk memindai QR Code & validasi check-in penonton di gate. |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+> **Catatan:** Jangan menggunakan kredensial demo di atas untuk lingkungan produksi nyata tanpa mengganti password terlebih dahulu.
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Panduan Login & Registrasi
 
-```bash
-composer require laravel/boost --dev
+### A. Cara Login
 
-php artisan boost:install
-```
+1. **Login sebagai Customer**
+   - Buka halaman **`/login`** (atau klik tombol **Masuk** di header).
+   - Masukkan email `customer@eventra.com` (atau email akun yang Anda daftarkan) dan password `password123`.
+   - Setelah berhasil masuk, Anda akan diarahkan ke beranda/katalog konser.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+2. **Login sebagai Event Organizer (EO)**
+   - Buka halaman **`/login`**.
+   - Masukkan email `eo@eventra.com` dan password `password123` (atau akun EO baru yang **sudah di-ACC oleh Admin**).
+   - Setelah berhasil masuk, Anda akan diarahkan ke **Panel EO** (`/organizer/dashboard`).
+   - *Catatan:* Jika akun EO baru masih berstatus `pending` atau `rejected`, sistem akan menahan login dan menampilkan informasi status beserta tombol **Hubungi CP Admin**.
 
-## Contributing
+3. **Login sebagai Admin**
+   - Buka halaman **`/login`**.
+   - Masukkan email `admin@eventra.com` dan password `password123`.
+   - Setelah berhasil masuk, Anda akan diarahkan ke **Panel Admin** (`/admin/dashboard`).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. **Login sebagai Scanner (Petugas Gate)**
+   - Buka halaman **`/scanner/login`** (atau klik **Masuk sebagai Scanner** di bagian bawah halaman `/login`).
+   - Masukkan email/username petugas scanner beserta **Kode Akses Scanner** yang dibuat oleh EO di menu **Manajemen Scanner**.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### B. Cara Registrasi
 
-## Security Vulnerabilities
+1. **Registrasi Akun Customer**
+   - Klik tombol **Daftar** di header atau buka **`/register`**.
+   - Isi **Nama Lengkap** (tidak boleh mengandung angka), **Username** (opsional), **Nomor WhatsApp** (10–15 digit angka), **Email** (format email valid dengan `@`), dan **Password** (minimal 8 karakter).
+   - Klik **Daftar Akun Customer** — akun langsung aktif dan otomatis masuk.
+   - Sebelum memesan tiket, lengkapi **Tipe & Nomor Identitas** pada halaman **Profil Saya** (`/profile`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+2. **Registrasi Akun Event Organizer (EO)**
+   - Buka halaman **`/register/organizer`** (tersedia di tautan **Daftar sebagai Event Organizer** pada footer atau **Daftar Event Organizer** di bagian bawah halaman `/register`).
+   - Lengkapi 3 bagian formulir:
+     1. **Data Penanggung Jawab & Kontak** (Nama PIC tanpa angka, Username, Nomor WhatsApp 10–15 digit, Email resmi EO).
+     2. **Profil Perusahaan / Organisasi** (Nama Organisasi/PT, Alamat Kantor, Deskripsi Singkat Penyelenggara).
+     3. **Keamanan Akun** (Password minimal 8 karakter & Konfirmasi Password).
+   - Klik **Ajukan Pendaftaran EO**. Akun akan berstatus **Menunggu Persetujuan Admin**.
+   - Setelah Admin menyetujui (**ACC EO**) di menu **Admin → Manajemen Pengguna**, EO dapat langsung login melalui `/login`.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Alur Penggunaan Utama
+
+### 1. Alur Customer (Pembeli Tiket)
+1. Daftar melalui `/register` atau login di `/login`.
+2. Lengkapi data profil di `/profile` (nama lengkap tanpa angka, email valid, nomor WhatsApp aktif 10–15 digit, tipe & nomor identitas) sebelum dapat memesan tiket.
+3. Pilih konser dan kategori tiket, isi nama pemegang tiket, centang persetujuan **Syarat & Ketentuan**, lalu konfirmasi pesanan.
+4. Selesaikan pembayaran pada halaman pembayaran sebelum batas waktu **15 menit** berakhir.
+5. Setelah status transaksi **Lunas**, buka **E-Ticket** untuk menampilkan QR Code atau mencetak PDF.
+
+### 2. Alur Event Organizer (EO)
+1. Daftar melalui pintu khusus EO di `/register/organizer` (tersedia di footer & halaman registrasi).
+2. Tunggu persetujuan (**ACC**) dari Admin sebelum dapat login (tersedia tautan **Hubungi CP Admin** jika membutuhkan validasi).
+3. Setelah disetujui, login dan lengkapi profil EO jika belum lengkap, lalu buat konser beserta kategori & kuota tiketnya.
+4. Pantau penonton, pendapatan per konser, dan kelola petugas **Scanner** melalui Panel EO.
+
+### 3. Alur Admin
+1. Login melalui `/login` menggunakan akun Admin.
+2. Masuk ke menu **Pengguna** untuk memfilter dan menyetujui (**ACC EO**) atau menolak pendaftaran Event Organizer.
+3. Masuk ke menu **Konser** untuk meninjau, memublikasikan, atau menolak konser yang diajukan EO.
+4. Pantau seluruh transaksi dan pendapatan konser di dashboard Admin.
+
+---
+
+## Teknologi & Keamanan
+
+- **Backend:** Laravel 13, PHP 8.4, Spatie Laravel Permission
+- **Database:** PostgreSQL (Supabase) / SQLite (pengujian)
+- **Frontend:** Blade Templates, Tailwind CSS, Alpine.js, Vite
+- **Payment Gateway:** Midtrans Snap API + Webhook signature verification
+- **Keamanan Aplikasi:**
+  - Validasi ketat di sisi frontend dan backend (`ValidPersonName`, `IndonesianPhoneNumber`, `email:rfc`, relasi `exists`, dan batas kuota/harga).
+  - Perlindungan **CSRF**, **Eloquent Parameter Binding** (bebas SQL Injection), **Policy & Gate Authorization** (mencegah IDOR), serta **Middleware** (`organizer.approved`, `profile.complete`, `scanner.active`).
+  - **Rate Limiting** pada login, scanner login, reset/ganti password, dan checkout/pembayaran.
+  - **Security Headers** (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-XSS-Protection`).
+
+---
+
+## Menjalankan Proyek Secara Lokal
+
+### Prasyarat
+- **PHP** `>= 8.4` (dengan ekstensi `pdo_pgsql` / `pdo_sqlite` / `pdo_mysql`, `gd`, `mbstring`, `openssl`)
+- **Composer**
+- **Node.js** & **NPM**
+- Database **PostgreSQL** (Supabase/lokal), **MySQL**, atau **SQLite**
+
+### Langkah Instalasi & Menjalankan
+
+1. **Clone repository dan masuk ke folder proyek:**
+   ```bash
+   git clone <url-repository-anda>
+   cd PemesananTicketKonser_UAS
+   ```
+
+2. **Install dependensi PHP & JavaScript:**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Salin dan atur file konfigurasi `.env`:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) dan kredensial Midtrans Sandbox (`MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION=false`) pada file `.env`.
+
+4. **Jalankan migrasi & seeder database:**
+   ```bash
+   php artisan migrate --seed
+   ```
+   *(Seeder akan membuat role `admin`, `organizer`, `customer`, `scanner` beserta akun demo di atas).*
+
+5. **Build aset frontend (Tailwind CSS & Vite):**
+   ```bash
+   npm run build
+   ```
+   *(Atau gunakan `npm run dev` jika sedang dalam mode pengembangan).*
+
+6. **Jalankan server lokal Laravel:**
+   ```bash
+   php artisan serve
+   ```
+   Buka browser dan akses **`http://127.0.0.1:8000`**.
+
+7. **Menjalankan pengujian otomatis (Pest):**
+   ```bash
+   php artisan test --compact
+   ```
+
+---
+
+## Informasi Developer
+
+- **Developer / Maintainer:** `nanggalayudap`
+- **Instagram:** [@anggaayudapp](https://www.instagram.com/anggaayudapp)
+- **Kontak Admin EVENTRA:** `admin@eventra.com` | [WhatsApp Official](https://wa.me/qr/TFGIBOFRI5GGM1)
+
