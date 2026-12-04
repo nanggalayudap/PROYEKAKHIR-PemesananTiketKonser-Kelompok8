@@ -270,6 +270,14 @@ test('backend rejects person names with numbers and emails without valid format'
         'password_confirmation' => 'password123',
     ])->assertSessionHasErrors(['name', 'email']);
 
+    $this->post('/register', [
+        'name' => str_repeat('a', 101),
+        'email' => 'longname@example.com',
+        'whatsapp' => '081234567890',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ])->assertSessionHasErrors(['name']);
+
     $customer = User::factory()->create();
     $customer->assignRole('customer');
 

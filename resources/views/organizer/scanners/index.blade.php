@@ -48,7 +48,7 @@
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
                         <label for="scanner_name" class="block text-xs font-medium text-[#18184A]">Nama Petugas</label>
-                        <input id="scanner_name" type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Andi Gate A"
+                        <input id="scanner_name" type="text" name="name" value="{{ old('name') }}" required minlength="2" maxlength="100" pattern="^[^\d]+$" title="Nama petugas tidak boleh mengandung angka" placeholder="Contoh: Andi Gate A"
                                class="mt-1 w-full rounded-lg border border-[#E2E7F5] px-3 py-2 text-sm focus:border-[#3C84D8] focus:outline-none focus:ring-1 focus:ring-[#F5A4E3]">
                     </div>
                     <div>

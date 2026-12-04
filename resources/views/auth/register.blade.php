@@ -34,8 +34,11 @@
             get nameHasNumber() {
                 return /\d/.test(this.name);
             },
+            get nameTooLong() {
+                return this.name.trim().length > 100;
+            },
             get nameInvalid() {
-                return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2);
+                return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2 || this.nameTooLong);
             },
             get whatsappInvalid() {
                 const raw = this.whatsapp.trim();
@@ -74,6 +77,7 @@
                     x-model="name"
                     value="{{ old('name') }}"
                     required
+                    maxlength="100"
                     autofocus
                     autocomplete="name"
                     pattern="^[^\d]+$"
@@ -83,7 +87,8 @@
                     class="mt-1.5 block w-full rounded-xl bg-[#F6F8FC]/60 px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:bg-white focus:outline-none focus:ring-2"
                 />
                 <p x-show="nameHasNumber" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama lengkap tidak boleh mengandung angka.</p>
-                <p x-show="!nameHasNumber && nameInvalid" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama lengkap minimal 2 karakter.</p>
+                <p x-show="!nameHasNumber && nameTooLong" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama lengkap maksimal 100 karakter.</p>
+                <p x-show="!nameHasNumber && !nameTooLong && nameInvalid" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama lengkap minimal 2 karakter.</p>
                 <x-input-error :messages="$errors->get('name')" class="mt-1.5" />
             </div>
 

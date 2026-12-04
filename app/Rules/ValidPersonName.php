@@ -23,6 +23,12 @@ class ValidPersonName implements ValidationRule
             return;
         }
 
+        if (mb_strlen($trimmed) > 100) {
+            $fail('Nama maksimal 100 karakter.');
+
+            return;
+        }
+
         if (preg_match('/\d/', $trimmed)) {
             $fail('Nama tidak boleh mengandung angka.');
 

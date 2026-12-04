@@ -34,7 +34,7 @@ class RegisteredUserController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255', new ValidPersonName],
+            'name' => ['required', 'string', 'min:2', 'max:100', new ValidPersonName],
             'username' => ['nullable', 'string', 'min:3', 'max:50', 'alpha_dash', 'unique:users,username'],
             'whatsapp' => ['required', 'string', 'max:25', new IndonesianPhoneNumber],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:'.User::class],
@@ -83,7 +83,7 @@ class RegisteredUserController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255', new ValidPersonName],
+            'name' => ['required', 'string', 'min:2', 'max:100', new ValidPersonName],
             'username' => ['required', 'string', 'min:3', 'max:50', 'alpha_dash', 'unique:users,username'],
             'whatsapp' => ['required', 'string', 'max:25', new IndonesianPhoneNumber],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:'.User::class],

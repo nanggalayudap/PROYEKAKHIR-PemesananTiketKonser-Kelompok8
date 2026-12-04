@@ -67,7 +67,7 @@ class ScannerController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255', new ValidPersonName],
+            'name' => ['required', 'string', 'min:2', 'max:100', new ValidPersonName],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:50', 'unique:users,username'],
             'email' => ['required', 'string', 'lowercase', 'email:rfc', 'max:255', 'unique:users,email'],
             'whatsapp' => ['nullable', 'string', 'max:25', new IndonesianPhoneNumber],
@@ -118,7 +118,7 @@ class ScannerController extends Controller
         Gate::authorize('manageScanner', $scanner);
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:255', new ValidPersonName],
+            'name' => ['required', 'string', 'min:2', 'max:100', new ValidPersonName],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:50', Rule::unique('users', 'username')->ignore($scanner->id)],
             'email' => ['required', 'string', 'lowercase', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($scanner->id)],
             'whatsapp' => ['nullable', 'string', 'max:25', new IndonesianPhoneNumber],

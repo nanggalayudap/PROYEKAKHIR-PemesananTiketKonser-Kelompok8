@@ -21,7 +21,8 @@
             email: @js(old('email', $user->email)),
             whatsapp: @js(old('whatsapp', $user->whatsapp ?? '')),
             get nameHasNumber() { return /\d/.test(this.name); },
-            get nameInvalid() { return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2); },
+            get nameTooLong() { return this.name.trim().length > 100; },
+            get nameInvalid() { return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2 || this.nameTooLong); },
             get emailInvalid() {
                 const val = this.email.trim();
                 return val.length > 0 && (!val.includes('@') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val));
@@ -46,9 +47,10 @@
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <x-input-label for="name" value="Nama Lengkap (sesuai identitas)" />
-                <x-text-input id="name" name="name" type="text" x-model="name" pattern="^[^\d]+$" title="Nama lengkap tidak boleh mengandung angka" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+                <x-text-input id="name" name="name" type="text" x-model="name" maxlength="100" pattern="^[^\d]+$" title="Nama lengkap tidak boleh mengandung angka" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
                 <p x-show="nameHasNumber" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Nama lengkap tidak boleh mengandung angka.</p>
-                <p x-show="!nameHasNumber && nameInvalid" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Nama lengkap minimal 2 karakter.</p>
+                <p x-show="!nameHasNumber && nameTooLong" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Nama lengkap maksimal 100 karakter.</p>
+                <p x-show="!nameHasNumber && !nameTooLong && nameInvalid" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Nama lengkap minimal 2 karakter.</p>
                 <x-input-error class="mt-2" :messages="$errors->get('name')" />
             </div>
 

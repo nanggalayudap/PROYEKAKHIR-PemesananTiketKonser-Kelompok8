@@ -24,7 +24,7 @@ class ProfileUpdateRequest extends FormRequest
         $organizerRule = $isOrganizer ? 'required' : 'nullable';
 
         return [
-            'name' => ['required', 'string', 'min:2', 'max:255', new ValidPersonName],
+            'name' => ['required', 'string', 'min:2', 'max:100', new ValidPersonName],
             'email' => [
                 'required',
                 'string',

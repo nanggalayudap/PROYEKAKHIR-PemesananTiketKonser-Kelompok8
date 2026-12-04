@@ -23,7 +23,8 @@
             @method('PUT')
             <div>
                 <label class="block text-sm font-medium text-[#18184A] mb-1">Nama Lengkap</label>
-                <input type="text" name="name" value="{{ old('name', $user->name) }}" required
+                <input type="text" name="name" value="{{ old('name', $user->name) }}" required minlength="2" maxlength="100" pattern="^[^\d]+$"
+                       title="Nama lengkap tidak boleh mengandung angka"
                        class="w-full rounded-lg border border-[#E2E7F5] px-3 py-2 text-sm focus:border-[#3C84D8] focus:outline-none focus:ring-1 focus:ring-[#F5A4E3]">
             </div>
             <div>

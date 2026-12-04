@@ -31,8 +31,11 @@
             get nameHasNumber() {
                 return /\d/.test(this.name);
             },
+            get nameTooLong() {
+                return this.name.trim().length > 100;
+            },
             get nameInvalid() {
-                return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2);
+                return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2 || this.nameTooLong);
             },
             get whatsappInvalid() {
                 const raw = this.whatsapp.trim();
@@ -77,6 +80,7 @@
                         x-model="name"
                         value="{{ old('name') }}"
                         required
+                        maxlength="100"
                         autofocus
                         pattern="^[^\d]+$"
                         title="Nama PIC tidak boleh mengandung angka"
@@ -85,7 +89,8 @@
                         class="mt-1.5 block w-full rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:outline-none focus:ring-2"
                     />
                     <p x-show="nameHasNumber" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama PIC tidak boleh mengandung angka.</p>
-                    <p x-show="!nameHasNumber && nameInvalid" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama PIC minimal 2 karakter.</p>
+                    <p x-show="!nameHasNumber && nameTooLong" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama PIC maksimal 100 karakter.</p>
+                    <p x-show="!nameHasNumber && !nameTooLong && nameInvalid" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama PIC minimal 2 karakter.</p>
                     <x-input-error :messages="$errors->get('name')" class="mt-1.5" />
                 </div>
 
