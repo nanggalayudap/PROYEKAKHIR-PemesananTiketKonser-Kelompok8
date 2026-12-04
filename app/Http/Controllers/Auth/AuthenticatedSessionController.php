@@ -46,7 +46,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()
-            ->route('login')
+            ->route('home')
             ->withCookie(Cookie::forget(config('session.cookie')))
             ->withCookie(Cookie::forget($recallerCookie));
     }

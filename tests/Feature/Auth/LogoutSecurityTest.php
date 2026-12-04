@@ -54,7 +54,7 @@ test('logout invalidates session, expires session cookie, and blocks back-refres
     $logoutResponse = $this->actingAs($customer)->post(route('logout'));
 
     $this->assertGuest();
-    $logoutResponse->assertRedirect(route('login'));
+    $logoutResponse->assertRedirect(route('home'));
     expect(session()->getId())->not->toBe($oldSessionId);
 
     // Simulasi menekan Back + F5/refresh ke halaman privat setelah logout
