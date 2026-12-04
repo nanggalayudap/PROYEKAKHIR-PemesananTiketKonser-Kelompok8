@@ -258,3 +258,37 @@ test('organizer with incomplete profile must complete profile before creating a 
 
     expect($organizer->fresh()->isOrganizerProfileComplete())->toBeTrue();
 });
+
+test('backend rejects person names with numbers and emails without valid format', function () {
+    seedRevisionRoles();
+
+    $this->post('/register', [
+        'name' => 'Budi123',
+        'email' => 'budi.gmail.com',
+        'whatsapp' => '081234567890',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ])->assertSessionHasErrors(['name', 'email']);
+
+    $customer = User::factory()->create();
+    $customer->assignRole('customer');
+
+    $this->actingAs($customer)
+        ->patch(route('profile.update'), [
+            'name' => 'Andi 99',
+            'email' => 'andi-invalid',
+            'whatsapp' => '081234567890',
+            'identity_type' => 'KTP',
+            'identity_number' => '3201010101010001',
+        ])
+        ->assertSessionHasErrors(['name', 'email']);
+});
+
+test('responses include security hardening headers', function () {
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+});

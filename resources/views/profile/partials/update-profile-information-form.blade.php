@@ -13,20 +13,49 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-5">
+    <form
+        method="post"
+        action="{{ route('profile.update') }}"
+        x-data="{
+            name: @js(old('name', $user->name)),
+            email: @js(old('email', $user->email)),
+            whatsapp: @js(old('whatsapp', $user->whatsapp ?? '')),
+            get nameHasNumber() { return /\d/.test(this.name); },
+            get nameInvalid() { return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2); },
+            get emailInvalid() {
+                const val = this.email.trim();
+                return val.length > 0 && (!val.includes('@') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val));
+            },
+            get whatsappInvalid() {
+                const raw = this.whatsapp.trim();
+                if (raw.length === 0) return false;
+                if (!/^[\d\s\-\.\(\)\+]+$/.test(raw)) return true;
+                let norm = raw.replace(/[\s\-\.\(\)]+/g, '');
+                if (norm.startsWith('+62')) norm = '0' + norm.slice(3);
+                else if (norm.startsWith('62') && norm.length >= 11) norm = '0' + norm.slice(2);
+                const digits = norm.replace(/\D+/g, '');
+                return digits.length < 10 || digits.length > 15 || !/^0[2-9]\d{8,13}$/.test(norm);
+            }
+        }"
+        @submit="if (nameInvalid || emailInvalid || whatsappInvalid) { $event.preventDefault(); }"
+        class="mt-6 space-y-5"
+    >
         @csrf
         @method('patch')
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <x-input-label for="name" value="Nama Lengkap (sesuai identitas)" />
-                <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+                <x-text-input id="name" name="name" type="text" x-model="name" pattern="^[^\d]+$" title="Nama lengkap tidak boleh mengandung angka" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
+                <p x-show="nameHasNumber" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Nama lengkap tidak boleh mengandung angka.</p>
+                <p x-show="!nameHasNumber && nameInvalid" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Nama lengkap minimal 2 karakter.</p>
                 <x-input-error class="mt-2" :messages="$errors->get('name')" />
             </div>
 
             <div>
                 <x-input-label for="email" value="Email" />
-                <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
+                <x-text-input id="email" name="email" type="email" x-model="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
+                <p x-show="emailInvalid" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Format email harus menyertakan "@" dan domain yang valid.</p>
                 <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
                 @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
@@ -49,8 +78,8 @@
 
             <div>
                 <x-input-label for="whatsapp" value="Nomor WhatsApp / Telepon Aktif" />
-                <x-text-input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" placeholder="081234567890" class="mt-1 block w-full" :value="old('whatsapp', $user->whatsapp)" required />
-                <p class="mt-1 text-xs text-[#646B8A]">Wajib 10–15 digit angka (contoh: 081234567890).</p>
+                <x-text-input id="whatsapp" name="whatsapp" type="tel" x-model="whatsapp" inputmode="tel" placeholder="081234567890" class="mt-1 block w-full" :value="old('whatsapp', $user->whatsapp)" required />
+                <p x-show="whatsappInvalid" x-cloak class="mt-1 text-xs font-medium text-[#BE123C]">Nomor WhatsApp harus valid (10–15 digit angka, contoh: 081234567890).</p>
                 <x-input-error class="mt-2" :messages="$errors->get('whatsapp')" />
             </div>
 

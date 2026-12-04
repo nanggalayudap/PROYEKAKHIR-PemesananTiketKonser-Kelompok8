@@ -22,14 +22,40 @@
         method="POST"
         action="{{ route('register.organizer.store') }}"
         x-data="{
+            name: @js(old('name', '')),
+            whatsapp: @js(old('whatsapp', '')),
+            email: @js(old('email', '')),
             password: '',
             passwordConfirmation: '',
             submitting: false,
+            get nameHasNumber() {
+                return /\d/.test(this.name);
+            },
+            get nameInvalid() {
+                return this.name.trim().length > 0 && (this.nameHasNumber || this.name.trim().length < 2);
+            },
+            get whatsappInvalid() {
+                const raw = this.whatsapp.trim();
+                if (raw.length === 0) return false;
+                if (!/^[\d\s\-\.\(\)\+]+$/.test(raw)) return true;
+                let norm = raw.replace(/[\s\-\.\(\)]+/g, '');
+                if (norm.startsWith('+62')) norm = '0' + norm.slice(3);
+                else if (norm.startsWith('62') && norm.length >= 11) norm = '0' + norm.slice(2);
+                const digits = norm.replace(/\D+/g, '');
+                return digits.length < 10 || digits.length > 15 || !/^0[2-9]\d{8,13}$/.test(norm);
+            },
+            get emailInvalid() {
+                const val = this.email.trim();
+                return val.length > 0 && (!val.includes('@') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val));
+            },
             get passwordMismatch() {
                 return this.passwordConfirmation.length > 0 && this.password !== this.passwordConfirmation;
+            },
+            get formInvalid() {
+                return this.nameInvalid || this.whatsappInvalid || this.emailInvalid || this.passwordMismatch;
             }
         }"
-        @submit="submitting = true"
+        @submit="if (formInvalid) { $event.preventDefault(); return; } submitting = true"
         class="space-y-6"
     >
         @csrf
@@ -48,12 +74,18 @@
                         id="name"
                         type="text"
                         name="name"
+                        x-model="name"
                         value="{{ old('name') }}"
                         required
                         autofocus
+                        pattern="^[^\d]+$"
+                        title="Nama PIC tidak boleh mengandung angka"
                         placeholder="Nama lengkap PIC"
-                        class="mt-1.5 block w-full rounded-xl border-[#E2E7F5] bg-white px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:border-[#3C84D8] focus:outline-none focus:ring-2 focus:ring-[#F5A4E3]"
+                        :class="nameInvalid ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-300' : 'border-[#E2E7F5] focus:border-[#3C84D8] focus:ring-[#F5A4E3]'"
+                        class="mt-1.5 block w-full rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:outline-none focus:ring-2"
                     />
+                    <p x-show="nameHasNumber" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama PIC tidak boleh mengandung angka.</p>
+                    <p x-show="!nameHasNumber && nameInvalid" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nama PIC minimal 2 karakter.</p>
                     <x-input-error :messages="$errors->get('name')" class="mt-1.5" />
                 </div>
 
@@ -77,12 +109,15 @@
                         id="whatsapp"
                         type="tel"
                         name="whatsapp"
+                        x-model="whatsapp"
                         value="{{ old('whatsapp') }}"
                         required
                         inputmode="tel"
                         placeholder="081234567890"
-                        class="mt-1.5 block w-full rounded-xl border-[#E2E7F5] bg-white px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:border-[#3C84D8] focus:outline-none focus:ring-2 focus:ring-[#F5A4E3]"
+                        :class="whatsappInvalid ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-300' : 'border-[#E2E7F5] focus:border-[#3C84D8] focus:ring-[#F5A4E3]'"
+                        class="mt-1.5 block w-full rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:outline-none focus:ring-2"
                     />
+                    <p x-show="whatsappInvalid" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Nomor WhatsApp harus valid (10–15 digit angka, contoh: 081234567890).</p>
                     <x-input-error :messages="$errors->get('whatsapp')" class="mt-1.5" />
                 </div>
 
@@ -92,11 +127,14 @@
                         id="email"
                         type="email"
                         name="email"
+                        x-model="email"
                         value="{{ old('email') }}"
                         required
                         placeholder="eo@perusahaan.com"
-                        class="mt-1.5 block w-full rounded-xl border-[#E2E7F5] bg-white px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:border-[#3C84D8] focus:outline-none focus:ring-2 focus:ring-[#F5A4E3]"
+                        :class="emailInvalid ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-300' : 'border-[#E2E7F5] focus:border-[#3C84D8] focus:ring-[#F5A4E3]'"
+                        class="mt-1.5 block w-full rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#18184A] placeholder-[#646B8A] shadow-sm transition focus:outline-none focus:ring-2"
                     />
+                    <p x-show="emailInvalid" x-cloak class="mt-1.5 text-xs font-medium text-[#BE123C]">Format email harus menyertakan "@" dan domain yang valid.</p>
                     <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
                 </div>
             </div>
@@ -196,8 +234,8 @@
 
         <button
             type="submit"
-            :disabled="submitting || passwordMismatch"
-            :class="{ 'opacity-75 cursor-not-allowed': submitting || passwordMismatch }"
+            :disabled="submitting || formInvalid"
+            :class="{ 'opacity-75 cursor-not-allowed': submitting || formInvalid }"
             class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#23238E] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#3C84D8] focus:outline-none focus:ring-2 focus:ring-[#3C84D8] focus:ring-offset-2 active:bg-[#18184A]"
         >
             <span x-text="submitting ? 'Mengirim Pendaftaran...' : 'Ajukan Pendaftaran EO'">Ajukan Pendaftaran EO</span>

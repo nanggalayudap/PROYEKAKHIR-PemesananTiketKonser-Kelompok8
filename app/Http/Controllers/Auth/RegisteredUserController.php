@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\IndonesianPhoneNumber;
+use App\Rules\ValidPersonName;
 use App\Support\PhoneNumber;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -33,10 +34,10 @@ class RegisteredUserController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'username' => ['nullable', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
+            'name' => ['required', 'string', 'min:2', 'max:255', new ValidPersonName],
+            'username' => ['nullable', 'string', 'min:3', 'max:50', 'alpha_dash', 'unique:users,username'],
             'whatsapp' => ['required', 'string', 'max:25', new IndonesianPhoneNumber],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
@@ -82,13 +83,13 @@ class RegisteredUserController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:255', new ValidPersonName],
             'username' => ['required', 'string', 'min:3', 'max:50', 'alpha_dash', 'unique:users,username'],
             'whatsapp' => ['required', 'string', 'max:25', new IndonesianPhoneNumber],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:'.User::class],
-            'organization_name' => ['required', 'string', 'max:255'],
-            'office_address' => ['required', 'string', 'max:500'],
-            'eo_description' => ['required', 'string', 'max:1000'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:'.User::class],
+            'organization_name' => ['required', 'string', 'min:2', 'max:255'],
+            'office_address' => ['required', 'string', 'min:5', 'max:500'],
+            'eo_description' => ['required', 'string', 'min:10', 'max:1000'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], [
             'name.required' => 'Nama penanggung jawab (PIC) wajib diisi.',

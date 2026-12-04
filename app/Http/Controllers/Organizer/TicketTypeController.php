@@ -26,9 +26,9 @@ class TicketTypeController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'quota' => ['required', 'integer', 'min:1'],
-            'max_per_order' => ['required', 'integer', 'min:1', 'lte:quota'],
+            'price' => ['required', 'numeric', 'min:0', 'max:100000000'],
+            'quota' => ['required', 'integer', 'min:1', 'max:100000'],
+            'max_per_order' => ['required', 'integer', 'min:1', 'max:100', 'lte:quota'],
         ]);
 
         $concert->ticketTypes()->create($validated);
@@ -44,9 +44,9 @@ class TicketTypeController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'quota' => ['required', 'integer', 'min:0'],
-            'max_per_order' => ['required', 'integer', 'min:1'],
+            'price' => ['required', 'numeric', 'min:0', 'max:100000000'],
+            'quota' => ['required', 'integer', 'min:0', 'max:100000'],
+            'max_per_order' => ['required', 'integer', 'min:1', 'max:100'],
         ]);
 
         $ticketType->update($validated);

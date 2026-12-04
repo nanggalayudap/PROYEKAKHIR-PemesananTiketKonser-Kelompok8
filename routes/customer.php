@@ -17,7 +17,7 @@ Route::view('/kebijakan-privasi', 'customer.privacy-policy')->name('privacy');
 Route::middleware(['auth', 'role:customer', 'can:access-customer'])->group(function () {
     Route::get('/customer/dashboard', [DashboardController::class, 'index'])->name('customer.dashboard');
     Route::post('/concerts/{concert:slug}/checkout', [CheckoutController::class, 'store'])
-        ->middleware(['can:purchase-ticket', 'profile.complete'])
+        ->middleware(['can:purchase-ticket', 'profile.complete', 'throttle:20,1'])
         ->name('checkout.store');
     Route::get('/tickets', [TicketController::class, 'index'])->name('tickets.index');
 
@@ -32,10 +32,10 @@ Route::middleware(['auth', 'role:customer', 'can:access-customer'])->group(funct
         ->middleware('can:pay,order')
         ->name('orders.payment');
     Route::post('/orders/{order}/snap-token', [OrderController::class, 'snapToken'])
-        ->middleware('can:pay,order')
+        ->middleware(['can:pay,order', 'throttle:20,1'])
         ->name('orders.snap-token');
     Route::post('/orders/{order}/check-status', [OrderController::class, 'checkStatus'])
-        ->middleware('can:pay,order')
+        ->middleware(['can:pay,order', 'throttle:20,1'])
         ->name('orders.check-status');
     Route::get('/orders/{order}/eticket', [OrderController::class, 'eticket'])
         ->middleware('can:viewEticket,order')

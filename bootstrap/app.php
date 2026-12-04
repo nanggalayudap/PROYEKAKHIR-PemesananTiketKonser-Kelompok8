@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureCustomerProfileComplete;
 use App\Http\Middleware\EnsureOrganizerApproved;
 use App\Http\Middleware\EnsureScannerIsActive;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->validateCsrfTokens(except: [
             'midtrans/notification',
         ]);

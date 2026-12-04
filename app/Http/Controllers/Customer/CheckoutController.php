@@ -7,6 +7,7 @@ use App\Models\Concert;
 use App\Models\Order;
 use App\Models\Ticket;
 use App\Models\TicketType;
+use App\Rules\ValidPersonName;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,9 +29,9 @@ class CheckoutController extends Controller
         }
 
         $data = $request->validate([
-            'ticket_type_id' => ['required', 'integer'],
-            'attendees' => ['required', 'array', 'min:1'],
-            'attendees.*' => ['required', 'string', 'max:100'],
+            'ticket_type_id' => ['required', 'integer', 'exists:ticket_types,id'],
+            'attendees' => ['required', 'array', 'min:1', 'max:20'],
+            'attendees.*' => ['required', 'string', 'min:2', 'max:100', new ValidPersonName],
             'agree_terms' => ['accepted'],
         ], [
             'attendees.*.required' => 'Nama pemegang tiket wajib diisi.',

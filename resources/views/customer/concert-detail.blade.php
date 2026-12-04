@@ -115,8 +115,13 @@
                         <div class="space-y-2">
                             <p class="text-sm text-[#646B8A]">Nama pemegang tiket</p>
                             <template x-for="i in qty" :key="i">
-                                <input type="text" name="attendees[]" required maxlength="100" :placeholder="'Nama pemegang tiket ' + i"
-                                       class="min-h-[44px] w-full rounded-xl border-[#E2E7F5] text-sm focus:border-[#3C84D8] focus:ring-[#F5A4E3]">
+                                <div>
+                                    <input type="text" name="attendees[]" required minlength="2" maxlength="100" pattern="^[^\d]+$"
+                                           title="Nama pemegang tiket tidak boleh mengandung angka"
+                                           :placeholder="'Nama pemegang tiket ' + i"
+                                           @input="$el.setCustomValidity(/\d/.test($el.value) ? 'Nama pemegang tiket tidak boleh mengandung angka.' : '')"
+                                           class="min-h-[44px] w-full rounded-xl border-[#E2E7F5] text-sm focus:border-[#3C84D8] focus:ring-[#F5A4E3]">
+                                </div>
                             </template>
                         </div>
 
