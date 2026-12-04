@@ -9,7 +9,7 @@
     $firstAvailable = collect($types)->firstWhere('quota', '>', 0)['id'] ?? 0;
 @endphp
 <x-eventra-layout :title="$concert->title">
-    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#3C84D8] hover:underline">&larr; Kembali ke katalog</a>
+    <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-[#3C84D8] hover:underline">Kembali ke katalog</a>
 
     <div class="mt-4 grid gap-6 lg:grid-cols-3 lg:gap-8">
         <div class="min-w-0 lg:col-span-2">

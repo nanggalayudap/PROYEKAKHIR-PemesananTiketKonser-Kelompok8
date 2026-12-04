@@ -228,3 +228,33 @@ test('status badge renders concise labels with tooltips', function () {
     $paidHtml = view('customer.partials.status-badge', ['status' => 'paid'])->render();
     expect($paidHtml)->toContain('Lunas');
 });
+
+test('organizer with incomplete profile must complete profile before creating a concert', function () {
+    seedRevisionRoles();
+
+    $organizer = User::factory()->create([
+        'eo_status' => 'approved',
+        'organization_name' => null,
+        'office_address' => null,
+        'eo_description' => null,
+    ]);
+    $organizer->assignRole('organizer');
+
+    $this->actingAs($organizer)
+        ->get(route('organizer.concerts.create'))
+        ->assertRedirect(route('profile.edit'))
+        ->assertSessionHas('profile_incomplete');
+
+    $this->actingAs($organizer)
+        ->patch(route('profile.update'), [
+            'name' => $organizer->name,
+            'email' => $organizer->email,
+            'whatsapp' => '081234567890',
+            'organization_name' => 'PT Harmoni Nusantara',
+            'office_address' => 'Jl. Merdeka No. 1, Jakarta',
+            'eo_description' => 'Event organizer konser musik.',
+        ])
+        ->assertRedirect(route('organizer.concerts.create'));
+
+    expect($organizer->fresh()->isOrganizerProfileComplete())->toBeTrue();
+});

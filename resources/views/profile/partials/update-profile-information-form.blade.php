@@ -70,6 +70,26 @@
                 <x-text-input id="identity_number" name="identity_number" type="text" placeholder="Masukkan nomor identitas" class="mt-1 block w-full" :value="old('identity_number', $user->identity_number)" :required="$user->hasRole('customer')" />
                 <x-input-error class="mt-2" :messages="$errors->get('identity_number')" />
             </div>
+
+            @if ($user->hasRole('organizer'))
+                <div class="sm:col-span-2">
+                    <x-input-label for="organization_name" value="Nama Perusahaan / Organisasi EO" />
+                    <x-text-input id="organization_name" name="organization_name" type="text" placeholder="Contoh: PT Harmoni Musik Nusantara" class="mt-1 block w-full" :value="old('organization_name', $user->organization_name)" required />
+                    <x-input-error class="mt-2" :messages="$errors->get('organization_name')" />
+                </div>
+
+                <div class="sm:col-span-2">
+                    <x-input-label for="office_address" value="Alamat Kantor / Domisili EO" />
+                    <textarea id="office_address" name="office_address" rows="2" required class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-[#3C84D8] focus:ring-[#3C84D8]" placeholder="Masukkan alamat lengkap kantor EO">{{ old('office_address', $user->office_address) }}</textarea>
+                    <x-input-error class="mt-2" :messages="$errors->get('office_address')" />
+                </div>
+
+                <div class="sm:col-span-2">
+                    <x-input-label for="eo_description" value="Deskripsi Singkat Penyelenggara" />
+                    <textarea id="eo_description" name="eo_description" rows="2" required class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-[#3C84D8] focus:ring-[#3C84D8]" placeholder="Ceritakan pengalaman atau jenis konser/acara yang diselenggarakan">{{ old('eo_description', $user->eo_description) }}</textarea>
+                    <x-input-error class="mt-2" :messages="$errors->get('eo_description')" />
+                </div>
+            @endif
         </div>
 
         <div class="flex flex-wrap items-center gap-4">

@@ -120,12 +120,8 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        $cpWhatsapp = config('eventra.admin_cp.whatsapp');
-        $cpEmail = config('eventra.admin_cp.email');
-
-        return redirect()->route('login')->with(
-            'status',
-            "Pendaftaran Event Organizer berhasil dikirim dan sedang menunggu persetujuan Admin. Silakan hubungi Contact Person Admin ({$cpWhatsapp} / {$cpEmail}) untuk mempercepat proses validasi akun."
-        );
+        return redirect()->route('login')
+            ->with('status', 'Pendaftaran Event Organizer berhasil dikirim dan sedang menunggu persetujuan Admin.')
+            ->with('eo_pending_notice', true);
     }
 }

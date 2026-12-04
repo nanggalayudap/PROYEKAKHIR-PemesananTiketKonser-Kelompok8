@@ -18,7 +18,9 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         $isCustomer = $this->user()?->hasRole('customer') ?? true;
+        $isOrganizer = $this->user()?->hasRole('organizer') ?? false;
         $identityRule = $isCustomer ? 'required' : 'nullable';
+        $organizerRule = $isOrganizer ? 'required' : 'nullable';
 
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -33,6 +35,9 @@ class ProfileUpdateRequest extends FormRequest
             'whatsapp' => ['required', 'string', 'max:25', new IndonesianPhoneNumber],
             'identity_type' => [$identityRule, 'string', Rule::in(['KTP', 'SIM', 'Paspor', 'Kartu Pelajar'])],
             'identity_number' => [$identityRule, 'string', 'min:5', 'max:50', 'regex:/^[A-Za-z0-9\-\s]+$/'],
+            'organization_name' => [$organizerRule, 'string', 'max:255'],
+            'office_address' => [$organizerRule, 'string', 'max:500'],
+            'eo_description' => [$organizerRule, 'string', 'max:1000'],
         ];
     }
 

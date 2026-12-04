@@ -5,7 +5,7 @@
             <p class="mt-1 text-sm text-[#646B8A]">Kelola petugas pemindai tiket, kode akses login, dan pantau riwayat validasi di gate.</p>
         </div>
         <a href="{{ route('scanner.login') }}" target="_blank" class="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E7F5] bg-white px-3.5 py-2 text-xs font-semibold text-[#18184A] hover:bg-[#F6F8FC]">
-            Halaman Login Scanner &nearr;
+            Halaman Login Scanner
         </a>
     </div>
 

@@ -93,6 +93,17 @@ class User extends Authenticatable
             && filled($this->identity_number);
     }
 
+    public function isOrganizerProfileComplete(): bool
+    {
+        return filled($this->name)
+            && filled($this->email)
+            && filled($this->whatsapp)
+            && PhoneNumber::isValid($this->whatsapp)
+            && filled($this->organization_name)
+            && filled($this->office_address)
+            && filled($this->eo_description);
+    }
+
     public function isApprovedOrganizer(): bool
     {
         if (! $this->hasRole('organizer')) {

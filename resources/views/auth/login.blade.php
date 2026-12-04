@@ -21,6 +21,21 @@
         <!-- Session Status -->
         <x-auth-session-status class="mb-4" :status="session('status')" />
 
+        @if (session('eo_pending_notice'))
+            <div class="mb-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#646B8A]">
+                <span>Butuh validasi/ACC akun?</span>
+                <a
+                    href="{{ config('eventra.admin_cp.whatsapp_url') }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="WhatsApp: {{ config('eventra.admin_cp.whatsapp') }} | Email: {{ config('eventra.admin_cp.email') }}"
+                    class="inline-flex items-center gap-1 rounded-full border border-[#3C84D8]/30 bg-[#E0EEFF]/60 px-3 py-1 font-semibold text-[#23238E] transition hover:bg-[#23238E] hover:text-white"
+                >
+                    Hubungi CP Admin
+                </a>
+            </div>
+        @endif
+
         <form
             method="POST"
             action="{{ route('login') }}"

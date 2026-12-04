@@ -26,13 +26,26 @@ class ConcertController extends Controller
         return view('organizer.concerts.index', compact('daftarKonser'));
     }
 
-    public function create(): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if (! $request->user()->isOrganizerProfileComplete()) {
+            $request->session()->put('profile_redirect_to', route('organizer.concerts.create'));
+
+            return redirect()->route('profile.edit')
+                ->with('profile_incomplete', 'Lengkapi data profil Event Organizer Anda (nama PIC, WhatsApp aktif, nama organisasi, alamat kantor, dan deskripsi EO) terlebih dahulu sebelum menambah konser.');
+        }
+
         return view('organizer.concerts.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        if (! $request->user()->isOrganizerProfileComplete()) {
+            $request->session()->put('profile_redirect_to', route('organizer.concerts.create'));
+
+            return redirect()->route('profile.edit')
+                ->with('profile_incomplete', 'Lengkapi data profil Event Organizer Anda (nama PIC, WhatsApp aktif, nama organisasi, alamat kantor, dan deskripsi EO) terlebih dahulu sebelum menambah konser.');
+        }
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'genre' => ['nullable', 'string', 'max:100'],

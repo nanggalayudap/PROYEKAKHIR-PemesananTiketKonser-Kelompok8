@@ -60,13 +60,17 @@ class ProfileController extends Controller
         }
 
         $redirectTo = $request->session()->pull('profile_redirect_to');
+        $isProfileReady = $user->hasRole('organizer')
+            ? $user->isOrganizerProfileComplete()
+            : $user->isProfileComplete();
+
         if (
             is_string($redirectTo)
-            && $user->isProfileComplete()
+            && $isProfileReady
             && (Str::startsWith($redirectTo, '/') || Str::startsWith($redirectTo, url('/')))
         ) {
             return Redirect::to($redirectTo)
-                ->with('success', 'Profil berhasil dilengkapi. Silakan lanjutkan pemesanan tiket Anda.');
+                ->with('success', 'Profil berhasil dilengkapi. Silakan lanjutkan aktivitas Anda.');
         }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
