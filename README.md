@@ -172,10 +172,10 @@ Project ini dikerjakan oleh tiga orang anggota dengan pembagian tugas per modul 
 
 | Nama | NIM | Peran & Modul |
 | :--- | :--- | :--- |
-| **NANGGALA YUDA PRATAMA** | `250441100081` | Fondasi Sistem, Integrasi API & Modul Admin |
+| **NANGGALA YUDA PRATAMA** | `250441100081` | Project Manager, Fondasi Sistem, Perancang Alur dan fitur, Integrasi API & Modul Admin |
 | **ZAINUL HASAN** | `250441100066` | Modul Event Organizer |
 | **ROFIKOTUL KAMALIYA** | `250441100143` | Modul Customer & E-Ticket |
 
 - **Kontak Maintainer:** [@anggaayudapp](https://www.instagram.com/anggaayudapp)
-- **Kontak Admin EVENTRA:** `admin@eventra.com` | [WhatsApp Official](https://wa.me/qr/TFGIBOFRI5GGM1)
+- **Kontak PM Eventr:** `nanggalayudhapratama81@gmail.com` | [WhatsApp Official](https://wa.me/6281232541973?s=t)
 
