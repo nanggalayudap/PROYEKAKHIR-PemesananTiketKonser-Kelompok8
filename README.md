@@ -172,7 +172,7 @@ Project ini dikerjakan oleh tiga orang anggota dengan pembagian tugas per modul 
 
 | Nama | NIM | Peran & Modul |
 | :--- | :--- | :--- |
-| **NANGGALA YUDA PRATAMA** | `250441100081` | Fondasi Sistem, Integrasi API & Modul Admin |
+| **NANGGALA YUDA PRATAMA** | `250441100081` | Project Manager, Fondasi Sistem, Integrasi API & Modul Admin |
 | **ZAINUL HASAN** | `250441100066` | Modul Event Organizer |
 | **ROFIKOTUL KAMALIYA** | `250441100143` | Modul Customer & E-Ticket |
 
